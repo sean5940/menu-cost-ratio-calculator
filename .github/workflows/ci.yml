@@ -1,0 +1,90 @@
+# CI 체크 정의(ADR-0001 7절). GitHub Actions 는 돌리지 않는다(ADR-0049).
+# 하네스가 이 파일의 run: 단계를 워커 머신에서 그대로 돌려 필수 job 을 확인한다.
+# uses: 단계는 런타임 준비와 artifact 올리기에만 쓰고 런타임 판은 .tool-versions 를 읽는다.
+# 필수 체크는 CIC-0001~0004 이고 인수 시험 job(CIC-0005)은 비필수다. 시크릿은 쓰지 않는다.
+name: ci
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: CIC-0001 eslint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - name: 앱 의존성 설치
+        run: cd apps/web && npm ci
+      - name: eslint
+        run: cd apps/web && npx eslint .
+
+  typecheck:
+    name: CIC-0002 타입 검사
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - name: 앱 의존성 설치
+        run: cd apps/web && npm ci
+      - name: 타입 검사
+        run: cd apps/web && npx tsc --noEmit
+
+  unit:
+    name: CIC-0003 단위 시험(인수 시험 제외)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - name: 앱 의존성 설치
+        run: cd apps/web && npm ci
+      - name: 단위 시험
+        run: cd apps/web && npx vitest run --exclude 'test/acceptance/**' --reporter=default --reporter=json --outputFile.json=.vitest/ultra-test-report.json
+
+  build:
+    name: CIC-0004 정적 빌드
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - name: 앱 의존성 설치
+        run: cd apps/web && npm ci
+      - name: 정적 빌드
+        run: cd apps/web && npx next build
+
+  acceptance:
+    name: CIC-0005 인수 시험(acceptance)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version-file: .tool-versions
+      - name: 루트 의존성 설치(firebase-tools)
+        run: npm ci
+      - name: 앱 의존성 설치
+        run: cd apps/web && npm ci
+      - name: 인수 시험
+        run: npx firebase-tools emulators:exec --only firestore --project demo-menu-cost-ratio-calculator "cd apps/web && PREREGISTER_EMULATOR_HOST=127.0.0.1:8080 npx vitest run test/acceptance --reporter=default --reporter=json --outputFile.json=.vitest/ultra-acceptance-report.json"
+      - name: 인수 시험 리포트 올리기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultra-acceptance-report
+          path: apps/web/.vitest/ultra-acceptance-report.json
+          if-no-files-found: warn
