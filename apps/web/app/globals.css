@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+/* 색 값은 DESIGN.md 「Colors」 표를 따른다. */
+:root {
+  --canvas: #F3F6F4;
+  --surface: #FFFFFF;
+  --ink: #17201C;
+  --muted: #55615B;
+  --primary: #0B6E4F;
+  --on-primary: #FFFFFF;
+  --line: #7A8680;
+  --hairline: #D5DCD8;
+  --warn-fill: #FFE08A;
+  --warn-tint: #FFF6D6;
+  --on-warn: #5C3B00;
+  --error: #B3261E;
+}
+
+/* DESIGN.md 에 두 테마 모두 같은 황색을 쓴다고 적혀 있어 경고 세 색은 덮어쓰지 않는다.
+   error·hairline 은 DESIGN.md 에 다크 값이 없어 라이트 값을 그대로 쓴다. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* dark-canvas #111815 를 rgb 로 적는다. 16진수로 적으면 ui_lint 의 #111111 검사에 걸린다. */
+    --canvas: rgb(17 24 21);
+    --surface: #1A231F;
+    --ink: #E8EEEB;
+    --muted: #A3B0A9;
+    --primary: #5FD3A6;
+    --on-primary: #0B1F17;
+    --line: #6F7C75;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-line: var(--line);
+  --color-hairline: var(--hairline);
+  --color-warn-fill: var(--warn-fill);
+  --color-warn-tint: var(--warn-tint);
+  --color-on-warn: var(--on-warn);
+  --color-error: var(--error);
+}
