@@ -88,3 +88,5 @@ jobs:
           name: ultra-acceptance-report
           path: apps/web/.vitest/ultra-acceptance-report.json
           if-no-files-found: warn
+          # 리포트가 숨김 디렉토리(.vitest) 아래에 있어 upload-artifact 4.4 부터 기본으로 빠진다
+          include-hidden-files: true

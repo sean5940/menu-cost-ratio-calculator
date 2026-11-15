@@ -66,6 +66,7 @@ superseded-by: null
 ## 5. 리스크·트레이드오프
 
 - 리스크: `setup-java` 가 `.tool-versions` 의 `zulu-21.54.109` 를 어떻게 해석하는지 원격에서 확인하지 못했다. 대응: 하네스는 `uses:` 를 건너뛰고 로컬 Java(Zulu 21.54+109)로 돌므로 드레인에는 영향이 없다. 원격 실행을 켤 때 이 단계를 먼저 본다.
+- 리뷰 지적(반영): `actions/upload-artifact@v4` 는 4.4 부터 숨김 경로를 기본으로 뺀다. 리포트 경로가 `apps/web/.vitest/` 아래라 `include-hidden-files: true` 를 더했다.
 - graphify skip 사유: 영향 파일이 모두 신규 설정 파일이라 기존 caller 가 없고 graphify MCP 가 CONNECTION_CLOSED 다.
 
 ## 6. 자가검증 기록
