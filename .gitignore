@@ -1,0 +1,7 @@
+node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/.vitest/
+apps/web/next-env.d.ts
+*.tsbuildinfo
+firestore-debug.log
