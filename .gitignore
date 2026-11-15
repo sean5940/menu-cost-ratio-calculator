@@ -5,3 +5,5 @@ apps/web/.vitest/
 apps/web/next-env.d.ts
 *.tsbuildinfo
 firestore-debug.log
+.env*.local
+.DS_Store
