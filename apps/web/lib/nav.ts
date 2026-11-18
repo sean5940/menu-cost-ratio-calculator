@@ -9,16 +9,32 @@ export const ROUTES: { app: '/app/'; ingredients: '/app/ingredients/'; pricing(s
 };
 export type PricingSource = 'limit_reached' | 'nav';
 
+const IN_APP_KEY = 'mcr.nav.inapp.v1';
+
+// 앱 안에서 push 한 적이 있으면 표지를 남기고, 가격 안내에 바로 들어온 브라우저에는 표지가 없어 canGoBack 이 false 다.
+export function createAppNavigator(router: { push(href: string): void; back(): void }, storage?: Storage): AppNavigator {
+  return {
+    push: (href) => {
+      try {
+        (storage ?? window.sessionStorage).setItem(IN_APP_KEY, '1');
+      } catch {
+        // 표지를 못 남기면 canGoBack 이 false 로 남을 뿐 이동은 그대로 한다.
+      }
+      router.push(href);
+    },
+    back: () => router.back(),
+    canGoBack: () => {
+      try {
+        return (storage ?? window.sessionStorage).getItem(IN_APP_KEY) === '1';
+      } catch {
+        return false;
+      }
+    },
+  };
+}
+
 export function useAppNavigator(): AppNavigator {
   const router = useRouter();
   // 화면이 navigator 를 effect 의존성에 넣어도 렌더마다 다시 돌지 않게 같은 객체를 돌려준다.
-  return useMemo<AppNavigator>(
-    () => ({
-      push: (href) => router.push(href),
-      back: () => router.back(),
-      // 스텁. 뒤로 갈 곳이 있는지 판정은 화면을 구현하는 task 가 채운다.
-      canGoBack: () => false,
-    }),
-    [router],
-  );
+  return useMemo(() => createAppNavigator(router), [router]);
 }
