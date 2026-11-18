@@ -1,8 +1,82 @@
 'use client';
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁. 구현하는 task 가 이 줄을 지운다 */
-import type { JSX } from 'react';
+import { useEffect, type JSX } from 'react';
+import { trackView } from '../lib/analytics';
+import { MENU_DRAFT_KEY, type MenuDraft } from '../lib/draft';
 import type { AppNavigator } from '../lib/nav';
+import { useAppData, useDraft } from '../lib/use-storage';
+import { AppShell } from './app-shell';
+import { PlusIcon } from './icons';
+import { EmptyState } from './menu-cost/empty-state';
+import { MenuEditor, menuDraftOf, newMenuDraft } from './menu-cost/menu-editor';
+import { MenuRow } from './menu-cost/menu-row';
+import { TargetRatio } from './menu-cost/target-ratio';
 
+// 편집기의 열림 상태는 곧 초안이다. 초안이 가리키는 메뉴 줄 아래(새 메뉴면 목록 끝이나 빈 상태)에 편집기를 하나만 연다.
 export function MenuCostScreen(props: { navigator: AppNavigator }): JSX.Element {
-  return <div />;
+  const { data, update } = useAppData();
+  const [draft, setDraft] = useDraft<MenuDraft>(MENU_DRAFT_KEY);
+
+  useEffect(() => {
+    trackView({ name: 'page_view', params: { page_location: window.location.href } });
+  }, []);
+
+  const editor =
+    draft === null ? null : (
+      <MenuEditor
+        key={draft.menuId ?? 'new'}
+        data={data}
+        draft={draft}
+        setDraft={setDraft}
+        update={update}
+        navigator={props.navigator}
+      />
+    );
+  const addingNew = draft !== null && draft.menuId === null;
+
+  return (
+    <AppShell screen="01" navigator={props.navigator}>
+      {data.menus.length === 0 ? (
+        <EmptyState
+          hasIngredients={data.ingredients.length > 0}
+          navigator={props.navigator}
+          onAddMenu={() => setDraft(newMenuDraft())}
+          editor={addingNew ? editor : null}
+        />
+      ) : (
+        <>
+          <h1 className="sr-only">메뉴 원가</h1>
+          <TargetRatio data={data} update={update} />
+          <ul className="divide-y divide-hairline overflow-hidden rounded-group bg-surface">
+            {data.menus.map((menu) => {
+              const open = draft !== null && draft.menuId === menu.id;
+              return (
+                <MenuRow
+                  key={menu.id}
+                  menu={menu}
+                  ingredients={data.ingredients}
+                  targetRatio={data.targetRatio}
+                  open={open}
+                  onToggle={() => setDraft(open ? null : menuDraftOf(menu))}
+                >
+                  {open ? <div className="pb-4">{editor}</div> : null}
+                </MenuRow>
+              );
+            })}
+            {addingNew ? <li className="py-4">{editor}</li> : null}
+          </ul>
+          {addingNew ? null : (
+            <button
+              type="button"
+              data-ux-key="ux.menu_cost_ratio_calculator.01.menu_add"
+              onClick={() => setDraft(newMenuDraft())}
+              className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-control border border-line bg-surface px-4 text-body font-semibold text-primary"
+            >
+              <PlusIcon />
+              메뉴 추가
+            </button>
+          )}
+        </>
+      )}
+    </AppShell>
+  );
 }
