@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="메뉴 원가표">
+  <rect width="1200" height="630" fill="#F3F6F4"/>
+  <text x="96" y="210" font-family="sans-serif" font-size="96" font-weight="700" fill="#0B6E4F">메뉴 원가표</text>
+  <rect x="96" y="300" width="720" height="36" rx="8" fill="#0B6E4F"/>
+  <rect x="96" y="372" width="520" height="36" rx="8" fill="#0B6E4F"/>
+  <rect x="96" y="444" width="380" height="36" rx="8" fill="#0B6E4F"/>
+</svg>
