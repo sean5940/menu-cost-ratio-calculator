@@ -165,10 +165,30 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 전체 게이트: 화면 batch 뒤 첫 실행이 eslint `react-hooks/refs` 로 red 였다(`ingredients/ingredient-editor.tsx` 의 `TextField` 가 ref 가 든 props 묶음을 렌더 중에 읽음). props 를 풀어 받게 고친 뒤 `GATE_VERIFY_RESULT=green checks=4`. batch 12 뒤에도 green 이다.
 - V1: `npx firebase-tools emulators:exec --only firestore --project demo-menu-cost-ratio-calculator "cd apps/web && npx vitest run test/acceptance"` 에서 TC-001~005 통과. TC-006·007·008 은 가격 안내 화면(TASK-2 스텁)의 `03.*` Key 에서 red 다.
 - V4: 빌드 뒤 `apps/web/out/app/index.html` 에 「메뉴 원가율을 계산해 보세요」 1건.
-- V5: `ui_lint.py apps/web` 위반 0. `web_shot.py` 는 `WEB_SHOT_RESULT=fail shots=0`(대상 저장소에 playwright 가 없고 의존성 추가는 범위 밖). 375·1280 가로 넘침·다크·키보드 순회는 미확인이다.
+- V5: `ui_lint.py apps/web` 위반 0. 2026-11-18 에는 `web_shot.py` 가 `WEB_SHOT_RESULT=fail shots=0` 이었다(대상 저장소에 playwright 가 없었다). 2026-11-23 에 다시 재서 두 화면 모두 375·1280 폭에서 가로 넘침이 없다(아래 「검토 지적 재작업」). 키보드 순회는 미확인이다.
 - 리뷰 반영(1회): 동의 전에 보류한 화면 이벤트가 다른 화면으로 옮긴 뒤 허용해도 나가던 것을 고쳤다(ADR 2절 「다른 화면으로 가면 버린다」). 보류할 때 경로를 함께 두고 허용 시점 경로와 다르면 버린다. `parseNumberInput` 은 유한한 수만 받게 했다. 테스트: `apps/web/lib/analytics.test.ts` 「보류한 뒤 다른 화면으로 옮겨서 허용하면 앞 화면의 이벤트는 버린다」, `apps/web/lib/format.test.ts` 「Infinity 처럼 유한하지 않은 값은 NaN 이다」. revert-to-red: 두 조건을 Edit 로 빼고 돌리니 30건 중 이 2건이 red(`expected Infinity to be NaN`, analytics.test.ts:135), 복구 뒤 전체 게이트 green.
-- 리뷰에서 넘긴 것: `canGoBack` 표지가 한 번 서면 지워지지 않는 점(가격 안내 닫기는 TASK-2), 375 폭 레시피 줄 폭 확인(촬영 미확인과 같은 항목), 줄별 접근 이름·`nav` 이름·저장소 원소 모양 검증(제안 등급).
+- 리뷰에서 넘긴 것: `canGoBack` 표지가 한 번 서면 지워지지 않는 점(가격 안내 닫기는 TASK-2), 375 폭 레시피 줄 폭 확인(데이터가 있어야 열리는 화면이라 2026-11-23 측정에도 들지 않았다), 줄별 접근 이름·`nav` 이름·저장소 원소 모양 검증(제안 등급).
 - `next dev` 가 만든 `apps/web/AGENTS.md` 는 이 task 범위 밖이라 커밋하지 않고 지웠다.
+
+검토 지적 재작업(메인 세션, 2026-11-23):
+
+- 지적 F-1(V5 의 두 폭 가로 넘침 확인이 실행되지 않았다)은 맞다. 코드는 바꾸지 않고 빠진 측정을 돌려 기록을 고쳤다.
+- 측정 방법: `apps/web` 에서 `npm install --no-save playwright@1.55.0` 으로 playwright 를 임시로 받았다. `package.json`·`package-lock.json` 은 그대로다(`git status --short` 에 두 파일 없음). 브라우저는 이 기기 캐시의 chromium 1187 판을 썼다.
+- 명령: `python3 ~/.ai-config/scripts/ultra/web_shot.py --out .shots/TASK-1 /app/ /app/ingredients/` → `WEB_SHOT_RESULT=ok shots=6`.
+
+| 화면 | 폭 | HTTP | scrollWidth / innerWidth | scrollY | 콘솔 오류 | 판정 |
+|---|---|---|---|---|---|---|
+| `/app/` | 375 | 200 | 375 / 375 | 0 | 0 | 통과 |
+| `/app/` | 1280 | 200 | 1280 / 1280 | 0 | 0 | 통과 |
+| `/app/` | 375 다크 | 200 | 375 / 375 | 0 | 0 | 통과 |
+| `/app/ingredients/` | 375 | 200 | 375 / 375 | 0 | 0 | 통과 |
+| `/app/ingredients/` | 1280 | 200 | 1280 / 1280 | 0 | 0 | 통과 |
+| `/app/ingredients/` | 375 다크 | 200 | 375 / 375 | 0 | 0 | 통과 |
+
+- 잰 상태는 저장된 데이터가 없는 첫 방문 화면이다(`/app/` 빈 상태, `/app/ingredients/` 빈 상태와 새 재료 입력 묶음). 래퍼가 `localStorage` 를 채우지 못해 메뉴·재료가 있는 목록과 레시피 줄은 찍지 못했다.
+- 그래서 375 폭 레시피 줄은 여전히 실측이 없다. 소스로는 `components/menu-cost/menu-editor.tsx` 167줄 재료 select 가 48줄 `w-full min-w-0` 을 쓰고 180·193줄 사용량·로스율 칸이 `w-21`·`w-15` `shrink-0` 이라 고정 폭 칸이 줄을 밀어내지 않는다. 이 항목은 V5 문구(두 경로의 두 폭) 밖이지만 미확인으로 남긴다.
+- 찍은 여섯 장을 눈으로 봤다. 375 폭에서 머리줄·탭·빈 상태 안내·새 재료 입력 묶음이 잘리지 않고 다크에서 글자와 버튼이 읽힌다.
+- `.shots/` 와 `next dev` 가 다시 만든 `apps/web/AGENTS.md` 는 커밋하지 않았다.
 
 ## N. Notes
 
