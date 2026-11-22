@@ -66,7 +66,8 @@ describe.skipIf(!emulatorHost)('firestore.rules 에뮬레이터', () => {
   beforeAll(() => {
     const host = emulatorHost ?? '';
     const colon = host.lastIndexOf(':');
-    const app = initializeApp({ projectId: EMULATOR_PROJECT_ID }, 'rules-test');
+    // 인수 시험(TC-008)과 같은 에뮬레이터에서 돌아도 문서 수가 섞이지 않게 projectId 를 따로 쓴다.
+    const app = initializeApp({ projectId: `${EMULATOR_PROJECT_ID}-rules` }, 'rules-test');
     db = getFirestore(app);
     connectFirestoreEmulator(db, host.slice(0, colon).replace(/^\[|\]$/g, ''), Number(host.slice(colon + 1)));
   });

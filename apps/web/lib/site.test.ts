@@ -37,6 +37,11 @@ describe('사이트 주소 정하기', () => {
     expect(siteUrl()).toBe('https://prod.example.test');
   });
 
+  it('SDLC_SITE_URL 이 빈 문자열이면 SITE_BASE_URL 을 쓴다', () => {
+    stubSite('', 'https://prod.example.test');
+    expect(siteUrl()).toBe('https://prod.example.test');
+  });
+
   it('두 값이 모두 없으면 주소가 비고 경로가 그대로 남는다', () => {
     stubSite(undefined, undefined);
     expect(siteBase()).toBe('');

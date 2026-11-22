@@ -156,7 +156,7 @@ export function PreregisterForm(props: { navigator: AppNavigator; client?: Prere
           className={`min-h-11 w-full min-w-0 rounded-control border bg-surface px-3 text-base text-ink ${status === 'invalid' ? 'border-error' : 'border-line'}`}
         />
         {status === 'invalid' ? (
-          <p id={errorId} data-ux-key="ux.menu_cost_ratio_calculator.03.email_error" className="text-sm text-error break-keep">
+          <p id={errorId} role="alert" data-ux-key="ux.menu_cost_ratio_calculator.03.email_error" className="text-sm text-error break-keep">
             이메일 형식이 아닙니다. name@example.com 처럼 @ 뒤에 주소를 넣어 주세요.
           </p>
         ) : null}

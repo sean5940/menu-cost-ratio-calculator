@@ -30,7 +30,7 @@ export function PricingScreen(props: { source: PricingSource; navigator: AppNavi
   );
 }
 
-// 첫 HTML 은 하이드레이션 전이라 버튼이 동작하지 않는다. 그동안 쓸 이동은 평범한 주소 이동이다.
+// 첫 HTML 은 하이드레이션 전이라 닫기와 보내기 버튼이 동작하지 않는다. 이 navigator 는 타입을 채우는 값이고 하이드레이션 뒤에는 PricingScreen 의 navigator 로 바뀐다.
 const STATIC_NAVIGATOR: AppNavigator = {
   push: (href) => window.location.assign(href),
   back: () => window.history.back(),

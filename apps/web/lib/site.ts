@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 
 export function siteUrl(): string {
-  return process.env.SDLC_SITE_URL ?? process.env.SITE_BASE_URL ?? '';
+  // 빈 문자열로 온 값도 없는 것으로 보고 다음 값을 읽는다.
+  return process.env.SDLC_SITE_URL || process.env.SITE_BASE_URL || '';
 }
 
 export const SITE_NAME = '메뉴 원가표';
