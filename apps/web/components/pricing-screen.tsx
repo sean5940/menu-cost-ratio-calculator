@@ -1,9 +1,47 @@
 'use client';
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁. 구현하는 task 가 이 줄을 지운다 */
-import type { JSX } from 'react';
-import type { AppNavigator, PricingSource } from '../lib/nav';
+import { useEffect, useRef, type JSX } from 'react';
+import { trackView } from '../lib/analytics';
+import { ROUTES, type AppNavigator, type PricingSource } from '../lib/nav';
 import type { PreregisterClient } from '../lib/preregister';
+import { PreregisterForm } from './pricing/preregister-form';
+import { PricingView } from './pricing/pricing-view';
 
+// 가격 노출 지표는 이 화면의 effect 한 곳에서만 보낸다. 개발 모드 StrictMode 가 effect 를 두 번 돌려도 한 번만 보낸다.
 export function PricingScreen(props: { source: PricingSource; navigator: AppNavigator; client?: PreregisterClient }): JSX.Element {
-  return <div />;
+  const { source, navigator } = props;
+  const viewed = useRef(false);
+
+  useEffect(() => {
+    if (viewed.current) return;
+    viewed.current = true;
+    trackView({ name: 'pricing_viewed', params: { source } });
+  }, [source]);
+
+  // 검색에서 바로 들어와 앞 화면이 없으면 메뉴 원가로 간다.
+  const close = (): void => {
+    if (navigator.canGoBack()) navigator.back();
+    else navigator.push(ROUTES.app);
+  };
+
+  return (
+    <PricingView source={source} onClose={close}>
+      <PreregisterForm navigator={navigator} client={props.client} />
+    </PricingView>
+  );
+}
+
+// 첫 HTML 은 하이드레이션 전이라 버튼이 동작하지 않는다. 그동안 쓸 이동은 평범한 주소 이동이다.
+const STATIC_NAVIGATOR: AppNavigator = {
+  push: (href) => window.location.assign(href),
+  back: () => window.history.back(),
+  canGoBack: () => false,
+};
+
+// /pricing/ 첫 HTML 에 본문을 싣는 Suspense fallback. 지표를 보내지 않으며 ?source 를 모르므로 한도 안내는 없다.
+export function PricingFallback(): JSX.Element {
+  return (
+    <PricingView source="nav" onClose={() => undefined}>
+      <PreregisterForm navigator={STATIC_NAVIGATOR} />
+    </PricingView>
+  );
 }
