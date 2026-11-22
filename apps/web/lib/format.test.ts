@@ -63,4 +63,9 @@ describe('parseNumberInput', () => {
   it('숫자가 아닌 글자가 섞이면 NaN 이다', () => {
     expect(parseNumberInput('abc')).toBeNaN();
   });
+
+  it('Infinity 처럼 유한하지 않은 값은 NaN 이다', () => {
+    expect(parseNumberInput('Infinity')).toBeNaN();
+    expect(parseNumberInput('1e400')).toBeNaN();
+  });
 });

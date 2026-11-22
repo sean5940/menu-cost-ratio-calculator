@@ -19,9 +19,14 @@ declare global {
   }
 }
 
-// 동의 전에 열린 화면의 이벤트 한 건. 새 화면 이벤트가 오면 앞의 것은 버려진다.
-let pending: AnalyticsEvent | null = null;
+// 동의 전에 열린 화면의 이벤트 한 건과 그 화면의 경로. 새 화면 이벤트가 오면 앞의 것은 버려진다.
+// 경로를 함께 두는 까닭: 다른 화면으로 옮긴 뒤 허용하면 앞 화면의 이벤트는 버려야 한다.
+let pending: { event: AnalyticsEvent; path: string } | null = null;
 let gtagConfigured = false;
+
+function currentPath(): string {
+  return window.location.pathname;
+}
 
 // window 가 없거나 저장소 접근이 막힌 환경이면 접근 예외가 나므로 try 안에서 기본 저장소를 고른다.
 export function getConsent(storage?: Storage): Consent {
@@ -41,7 +46,7 @@ export function setConsent(value: 'accepted' | 'rejected', storage?: Storage): v
   }
   const held = pending;
   pending = null;
-  if (value === 'accepted' && held !== null) send(held);
+  if (value === 'accepted' && held !== null && held.path === currentPath()) send(held.event);
 }
 
 export function track(event: AnalyticsEvent): void {
@@ -51,7 +56,7 @@ export function track(event: AnalyticsEvent): void {
 export function trackView(event: Extract<AnalyticsEvent, { name: 'page_view' | 'pricing_viewed' }>): void {
   const consent = getConsent();
   if (consent === 'accepted') send(event);
-  else if (consent === null) pending = event;
+  else if (consent === null) pending = { event, path: currentPath() };
 }
 
 function ensureGtag(): NonNullable<Window['gtag']> {

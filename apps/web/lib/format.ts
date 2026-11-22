@@ -21,9 +21,11 @@ export function formatPurchase(ingredient: Ingredient): string {
   return `${numberFormat.format(ingredient.purchaseQty)}${UNIT_LABEL[ingredient.unit]}`;
 }
 
-// 앞뒤 공백과 쉼표를 지운 뒤 읽는다. 빈 값과 숫자가 아닌 글자는 NaN 이다
+// 앞뒤 공백과 쉼표를 지운 뒤 읽는다. 빈 값과 숫자가 아닌 글자는 NaN 이다.
+// Infinity 는 저장하면 JSON 에서 null 이 되므로 유한한 수만 받는다
 export function parseNumberInput(text: string): number {
   const cleaned = text.replace(/,/g, '').trim();
   if (cleaned === '') return NaN;
-  return Number(cleaned);
+  const value = Number(cleaned);
+  return Number.isFinite(value) ? value : NaN;
 }

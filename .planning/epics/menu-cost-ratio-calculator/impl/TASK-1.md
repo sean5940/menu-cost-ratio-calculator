@@ -166,6 +166,8 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - V1: `npx firebase-tools emulators:exec --only firestore --project demo-menu-cost-ratio-calculator "cd apps/web && npx vitest run test/acceptance"` 에서 TC-001~005 통과. TC-006·007·008 은 가격 안내 화면(TASK-2 스텁)의 `03.*` Key 에서 red 다.
 - V4: 빌드 뒤 `apps/web/out/app/index.html` 에 「메뉴 원가율을 계산해 보세요」 1건.
 - V5: `ui_lint.py apps/web` 위반 0. `web_shot.py` 는 `WEB_SHOT_RESULT=fail shots=0`(대상 저장소에 playwright 가 없고 의존성 추가는 범위 밖). 375·1280 가로 넘침·다크·키보드 순회는 미확인이다.
+- 리뷰 반영(1회): 동의 전에 보류한 화면 이벤트가 다른 화면으로 옮긴 뒤 허용해도 나가던 것을 고쳤다(ADR 2절 「다른 화면으로 가면 버린다」). 보류할 때 경로를 함께 두고 허용 시점 경로와 다르면 버린다. `parseNumberInput` 은 유한한 수만 받게 했다. 테스트: `apps/web/lib/analytics.test.ts` 「보류한 뒤 다른 화면으로 옮겨서 허용하면 앞 화면의 이벤트는 버린다」, `apps/web/lib/format.test.ts` 「Infinity 처럼 유한하지 않은 값은 NaN 이다」. revert-to-red: 두 조건을 Edit 로 빼고 돌리니 30건 중 이 2건이 red(`expected Infinity to be NaN`, analytics.test.ts:135), 복구 뒤 전체 게이트 green.
+- 리뷰에서 넘긴 것: `canGoBack` 표지가 한 번 서면 지워지지 않는 점(가격 안내 닫기는 TASK-2), 375 폭 레시피 줄 폭 확인(촬영 미확인과 같은 항목), 줄별 접근 이름·`nav` 이름·저장소 원소 모양 검증(제안 등급).
 - `next dev` 가 만든 `apps/web/AGENTS.md` 는 이 task 범위 밖이라 커밋하지 않고 지웠다.
 
 ## N. Notes

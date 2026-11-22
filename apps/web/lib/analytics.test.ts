@@ -123,6 +123,18 @@ describe('화면 이벤트 trackView', () => {
     expect(allEvents()).toHaveLength(1);
   });
 
+  it('보류한 뒤 다른 화면으로 옮겨서 허용하면 앞 화면의 이벤트는 버린다', async () => {
+    const { trackView, setConsent } = await loadAnalytics();
+    const before = window.location.pathname;
+
+    trackView(appView);
+    window.history.pushState({}, '', '/app/ingredients/');
+    setConsent('accepted');
+    window.history.pushState({}, '', before);
+
+    expect(allEvents()).toEqual([]);
+  });
+
   it('보류한 채 거절하면 버려서 나중에 허용해도 나오지 않는다', async () => {
     const { trackView, setConsent } = await loadAnalytics();
 
