@@ -60,3 +60,29 @@ export function PlusIcon(props: { className?: string }): JSX.Element {
     </LineIcon>
   );
 }
+
+export function CloseIcon(props: { className?: string }): JSX.Element {
+  return (
+    <LineIcon className={props.className}>
+      <path d="M6 6l12 12" />
+      <path d="M18 6 6 18" />
+    </LineIcon>
+  );
+}
+
+export function CheckIcon(props: { className?: string }): JSX.Element {
+  return (
+    <LineIcon className={props.className}>
+      <path d="m5 12 5 5 9-10" />
+    </LineIcon>
+  );
+}
+
+// 돌리는 움직임은 쓰는 쪽이 className 으로 준다(animate-spin).
+export function SpinnerIcon(props: { className?: string }): JSX.Element {
+  return (
+    <LineIcon className={props.className}>
+      <path d="M21 12a9 9 0 1 1-6.2-8.56" />
+    </LineIcon>
+  );
+}
