@@ -9,6 +9,9 @@ const config = defineConfig({
     exclude: [...configDefaults.exclude, 'out/**', '.next/**'],
     testTimeout: 20000,
     hookTimeout: 20000,
+    // 에뮬레이터 안(emulators:exec 가 이 값을 넣는다)에서는 시험 파일을 차례로 돌린다.
+    // 인수 시험 둘이 같은 preregistrations 를 비우고 세서, 나란히 돌면 서로 문서 수를 틀리게 만든다.
+    fileParallelism: process.env.FIRESTORE_EMULATOR_HOST === undefined,
   },
 });
 
