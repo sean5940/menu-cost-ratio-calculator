@@ -1,4 +1,4 @@
-import type { PricingSource } from './nav';
+import type { LockedFeature, LockedSource, PricingSource } from './nav';
 import type { Plan } from './preregister';
 
 export const MEASUREMENT_ENV = 'NEXT_PUBLIC_GA4_MEASUREMENT_ID';
@@ -10,7 +10,21 @@ export type AnalyticsEvent =
   | { name: 'preregister_submitted'; params: { plan: Plan } }
   | { name: 'menu_saved'; params: { menu_count: number; ingredient_count: number } }
   | { name: 'price_updated'; params: { method: 'manual' | 'paste'; item_count: number; days_since_first_save: number | null } }
-  | { name: 'menu_limit_reached'; params: { menu_count: number } };
+  | { name: 'menu_limit_reached'; params: { menu_count: number } }
+  | { name: 'landing_viewed'; params: Record<string, never> }
+  | { name: 'landing_search_viewed'; params: Record<string, never> }
+  | { name: 'landing_cta_clicked'; params: { position: 'top' | 'bottom' } }
+  | { name: 'locked_feature_viewed'; params: { menu_count: number } }
+  | { name: 'locked_feature_clicked'; params: { feature: LockedFeature } }
+  | { name: 'locked_pricing_viewed'; params: { source: LockedSource } }
+  | { name: 'locked_preregister_submitted'; params: { plan: Plan; source: LockedSource } };
+export type ViewEventName =
+  | 'page_view'
+  | 'pricing_viewed'
+  | 'landing_viewed'
+  | 'landing_search_viewed'
+  | 'locked_feature_viewed'
+  | 'locked_pricing_viewed';
 
 declare global {
   interface Window {
@@ -53,10 +67,15 @@ export function track(event: AnalyticsEvent): void {
   if (getConsent() === 'accepted') send(event);
 }
 
-export function trackView(event: Extract<AnalyticsEvent, { name: 'page_view' | 'pricing_viewed' }>): void {
+export function trackView(event: Extract<AnalyticsEvent, { name: ViewEventName }>): void {
   const consent = getConsent();
   if (consent === 'accepted') send(event);
   else if (consent === null) pending = { event, path: currentPath() };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁. 구현하는 task 가 이 줄을 지운다
+export function isSearchReferrer(referrer: string, pageUrl?: string): boolean {
+  return false;
 }
 
 function ensureGtag(): NonNullable<Window['gtag']> {
