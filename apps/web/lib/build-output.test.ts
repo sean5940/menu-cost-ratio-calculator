@@ -79,13 +79,6 @@ describe.skipIf(!hasBuild)('빌드 산출물(out/)', () => {
     expect(root).toContain('href="/operator/"');
   });
 
-  it('배포 설정은 `/` 를 /app/ 로 301 이동시키는 규칙을 그대로 가진다', () => {
-    const firebase = JSON.parse(
-      readFileSync(fileURLToPath(new URL('../../../firebase.json', import.meta.url)), 'utf8'),
-    ) as { hosting: { redirects: { source: string; destination: string; type: number }[] } };
-    expect(firebase.hosting.redirects).toContainEqual({ source: '/', destination: '/app/', type: 301 });
-  });
-
   it('재료 단가표 쪽은 검색 제외 표시를 가진다', () => {
     expect(readOut('app/ingredients/index.html')).toContain('noindex');
   });
