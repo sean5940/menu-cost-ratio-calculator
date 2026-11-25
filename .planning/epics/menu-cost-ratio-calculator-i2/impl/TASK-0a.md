@@ -167,7 +167,13 @@ batch 별 작업 요지다.
 전 batch 뒤 확인(2026-11-25):
 
 - V7 충족 · integration. `npx firebase-tools emulators:exec --only firestore --project demo-menu-cost-ratio-calculator "npm --prefix apps/web run test:acceptance"` 가 종료 코드 0 이었다. 시험 파일 8개, 시험 8건(TC-menu-cost-ratio-calculator-001~008)이 모두 통과했다. 새 `test:acceptance` 스크립트 값으로 돌린 결과다.
-- 패키지 추가는 `cd apps/web && npm install --save-dev playwright` 로 했다. task N절이 적은 `npm --prefix apps/web install` 꼴은 무인 권한 목록에 없어 거부됐고, 목록이 열어 둔 같은 뜻의 명령을 썼다. 받은 판은 `^1.65.1` 이다.
+- 패키지 추가는 A10 대로 메인 세션이 batch 전에 한 번 했고 batch 워커는 다시 설치하지 않았다. 메인 세션이 쓴 명령은 `cd apps/web && npm install --save-dev playwright` 다. task N절이 적은 `npm --prefix apps/web install` 꼴은 무인 권한 목록에 없어 거부됐고 목록이 열어 둔 같은 뜻의 명령을 썼다. 받은 판은 `^1.65.1` 이다.
+- 이 설치로 `package-lock.json` 에 playwright 와 무관한 메타 변동이 4건 함께 들어갔다. `@emnapi/core`·`@emnapi/wasi-threads`·`@napi-rs/wasm-runtime`·`@tybys/wasm-util` 항목에 `"peer": true` 가 붙었다. 판과 integrity 는 그대로이고 게이트의 `npm ci` 가 통과한다.
+
+리뷰 반영(2026-11-25):
+
+- 차단 소견은 없었다. 위 설치 서술이 A10 과 어긋나 보인다는 지적을 받아 누가 설치했는지를 한 줄로 맞췄다.
+- 배너 루트의 `data-consent-banner` 속성을 맡은 task 가 이 입력으로는 보이지 않는다는 지적은 5절 리스크와 같다. 코드는 바꾸지 않았고 PR 본문 「먼저 볼 곳」에 올렸다.
 
 ## N. Notes
 
