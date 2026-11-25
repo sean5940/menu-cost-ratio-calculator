@@ -64,6 +64,28 @@ describe.skipIf(!hasBuild)('빌드 산출물(out/)', () => {
     expect(html).toContain('SoftwareApplication');
   });
 
+  it('첫 화면 index.html 은 계산기 쪽과 같은 메타·구조화 데이터·법적 링크를 갖고 canonical 은 /app/ 다', () => {
+    expect(existsSync(`${outDir}index.html`)).toBe(true);
+    const root = readOut('index.html');
+    const app = readOut('app/index.html');
+    expect(titleOf(root)).toBe(titleOf(app));
+    expect(titleOf(root)).toContain('메뉴 원가표');
+    expect(descriptionOf(root)).toBe(descriptionOf(app));
+    expect(root).toContain(`<link rel="canonical" href="${expectedBase}/app/"`);
+    expect(root).toContain(`property="og:image" content="${expectedBase}/og-image.svg"`);
+    expect(root).toContain('SoftwareApplication');
+    expect(root).toContain('메뉴 원가율을 계산해 보세요');
+    expect(root).toContain('href="/privacy/"');
+    expect(root).toContain('href="/operator/"');
+  });
+
+  it('배포 설정은 `/` 를 /app/ 로 301 이동시키는 규칙을 그대로 가진다', () => {
+    const firebase = JSON.parse(
+      readFileSync(fileURLToPath(new URL('../../../firebase.json', import.meta.url)), 'utf8'),
+    ) as { hosting: { redirects: { source: string; destination: string; type: number }[] } };
+    expect(firebase.hosting.redirects).toContainEqual({ source: '/', destination: '/app/', type: 301 });
+  });
+
   it('재료 단가표 쪽은 검색 제외 표시를 가진다', () => {
     expect(readOut('app/ingredients/index.html')).toContain('noindex');
   });
