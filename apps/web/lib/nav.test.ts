@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createAppNavigator, ROUTES } from './nav';
+import { createAppNavigator, LOCKED_SOURCE, ROUTES } from './nav';
 
 function memoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -50,6 +50,20 @@ describe('앱 안에서 왔는지 판정', () => {
     const navigator = createAppNavigator(fakeRouter(), brokenStorage());
 
     expect(navigator.canGoBack()).toBe(false);
+  });
+});
+
+describe('경로와 잠금 source 상수', () => {
+  it('잠금 기능마다 가격 안내로 보낼 source 가 정해져 있다', () => {
+    expect(LOCKED_SOURCE).toEqual({ history: 'history_locked', print: 'print_locked' });
+  });
+
+  it('첫 화면 경로는 `/` 다', () => {
+    expect(ROUTES.home).toBe('/');
+  });
+
+  it('잠금 source 로 가격 안내 경로를 만들면 source 가 쿼리에 실린다', () => {
+    expect(ROUTES.pricing('history_locked')).toBe('/pricing/?source=history_locked');
   });
 });
 

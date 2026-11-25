@@ -9,6 +9,7 @@ export const SITE_NAME = '메뉴 원가표';
 
 // 공유 미리보기용 PNG(1200x630)를 두면 이 한 줄만 바꾼다.
 export const OG_IMAGE_PATH = '/og-image.svg';
+export const OG_IMAGE_SIZE: { width: 1200; height: 630 } = { width: 1200, height: 630 };
 
 // 메뉴가 0개일 때 화면에 보이는 설명 문장과 글자 그대로 같아야 한다(site.test.ts 가 소스와 대조한다).
 export const APP_DESCRIPTION =

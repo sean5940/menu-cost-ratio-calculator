@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore, type JSX } fro
 import { getConsent, setConsent } from '../lib/analytics';
 
 // 본문 아래 여백(globals.css 의 pb-consent)은 이 변수 값을 쓴다. 배너 높이를 여기 넣는다.
-const HEIGHT_VAR = '--consent-banner-h';
+export const CONSENT_BANNER_HEIGHT_VAR = '--consent-banner-h';
 
 // storage 이벤트로는 다른 탭에서 고른 값만 받는다. 이 탭에서 누른 뒤에는 answered 상태로 숨긴다.
 function subscribe(onChange: () => void): () => void {
@@ -31,14 +31,14 @@ export function ConsentBanner(): JSX.Element | null {
     const banner = bannerRef.current;
     if (!visible || banner === null) return;
     const root = document.documentElement;
-    const measure = (): void => root.style.setProperty(HEIGHT_VAR, `${banner.offsetHeight}px`);
+    const measure = (): void => root.style.setProperty(CONSENT_BANNER_HEIGHT_VAR, `${banner.offsetHeight}px`);
     measure();
     // jsdom 에는 ResizeObserver 가 없어서 그때는 처음 잰 높이만 쓴다.
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(banner);
     return () => {
       observer?.disconnect();
-      root.style.removeProperty(HEIGHT_VAR);
+      root.style.removeProperty(CONSENT_BANNER_HEIGHT_VAR);
     };
   }, [visible]);
 

@@ -5,8 +5,14 @@ import { useSearchParams } from 'next/navigation';
 import type { JSX } from 'react';
 import { useAppNavigator, type PricingSource } from '../lib/nav';
 import { IngredientsScreen } from './ingredients-screen';
+import { LandingScreen } from './landing-screen';
 import { MenuCostScreen } from './menu-cost-screen';
 import { PricingScreen } from './pricing-screen';
+
+export function LandingHost(): JSX.Element {
+  const navigator = useAppNavigator();
+  return <LandingScreen navigator={navigator} />;
+}
 
 export function MenuCostHost(): JSX.Element {
   const navigator = useAppNavigator();
