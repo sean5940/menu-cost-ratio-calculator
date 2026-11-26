@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { render } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
-import { SiteFooter } from './site-footer';
+import { UX_I3 } from '../lib/ux-keys';
+import { footerOperatorKey, SiteFooter } from './site-footer';
 
 const route = vi.hoisted(() => ({ pathname: '/' }));
 
@@ -24,5 +25,29 @@ describe('바닥 링크를 그릴지', () => {
     route.pathname = pathname;
     render(<SiteFooter />);
     expect(footerLinks()).toEqual(['/privacy/', '/operator/']);
+  });
+});
+
+describe('운영자 정보 링크에 달 Key', () => {
+  test.each([
+    ['/app/', UX_I3.appOperatorLink],
+    ['/app', UX_I3.appOperatorLink],
+    ['/pricing/', UX_I3.pricingOperatorLink],
+    ['/pricing', UX_I3.pricingOperatorLink],
+    ['/app/ingredients/', undefined],
+    ['/', undefined],
+  ])('주소가 %s 이면 Key 는 %s 다', (pathname, key) => {
+    expect(footerOperatorKey(pathname)).toBe(key);
+  });
+
+  test.each([
+    ['/app/', UX_I3.appOperatorLink],
+    ['/pricing/', UX_I3.pricingOperatorLink],
+    ['/app/ingredients/', null],
+  ])('%s 에서 바닥을 그리면 개인정보 처리방침·운영자 정보 링크의 Key 는 차례로 없음과 %s 다', (pathname, key) => {
+    route.pathname = pathname;
+    render(<SiteFooter />);
+    const keys = Array.from(document.querySelectorAll('a')).map((link) => link.getAttribute('data-ux-key'));
+    expect(keys).toEqual([null, key]);
   });
 });
