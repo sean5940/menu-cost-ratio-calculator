@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi, type Mock } from 'vitest';
 import type { PreregisterClient, PreregisterResult } from '../lib/preregister';
-import { eventsOf, eventually, queryKey, requireKey, textOf, typeInto, valueOf } from '../test/acceptance/support/dom';
+import { allEvents, eventsOf, eventually, queryKey, requireKey, textOf, typeInto, valueOf } from '../test/acceptance/support/dom';
 import { createFakeNavigator } from '../test/acceptance/support/fake-navigator';
 import { queryI3 } from '../test/acceptance/support/i3-dom';
 import { seedConsent } from '../test/acceptance/support/seed';
@@ -50,8 +50,11 @@ describe('가격 노출 이벤트', () => {
     seedConsent();
     render(<PricingScreen source="print_locked" navigator={createFakeNavigator()} />);
 
-    expect(eventsOf('pricing_viewed').map((event) => event.params)).toEqual([{ source: 'print_locked' }]);
-    expect(eventsOf('locked_pricing_viewed').map((event) => event.params)).toEqual([{ source: 'print_locked' }]);
+    const viewed = allEvents().filter((event) => event.name === 'pricing_viewed' || event.name === 'locked_pricing_viewed');
+    expect(viewed.map((event) => [event.name, event.params])).toEqual([
+      ['pricing_viewed', { source: 'print_locked' }],
+      ['locked_pricing_viewed', { source: 'print_locked' }],
+    ]);
   });
 
   test.each(['nav', 'limit_reached'] as const)('진입 경로가 %s 이면 가격 노출만 나가고 잠금 가격 노출은 없다', (source) => {
