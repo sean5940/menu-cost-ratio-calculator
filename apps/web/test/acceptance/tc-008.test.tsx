@@ -74,7 +74,7 @@ test(
     expect(typeof stored.documents[0].fields.createdAt?.timestampValue).toBe('string');
     const submitted = eventsOf('preregister_submitted');
     expect(submitted).toHaveLength(1);
-    expect(submitted[0].params).toEqual({ plan: 'yearly' });
+    expect(submitted[0].params).toEqual({ plan: 'yearly', source: 'nav' });
     expect(JSON.stringify(submitted[0].params)).not.toContain('owner@example.com');
     screen.unmount();
 
