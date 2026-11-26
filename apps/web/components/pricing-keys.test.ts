@@ -102,3 +102,23 @@ describe('화면 03 명세 문구', () => {
     expect(sourceOf(file)).toMatch(shown(phrase));
   });
 });
+
+// 증분 3 화면 03 의 잠금 진입 안내. Key 상수와 두 문장이 모두 pricing-view.tsx 에 있다.
+const LOCKED_NOTICE_PHRASES: Array<{ label: string; phrase: string }> = [
+  { label: '단가 변동 이력 진입 안내', phrase: '단가 변동 이력은 아직 준비 중인 유료 기능입니다. 출시되면 알려 드리겠습니다.' },
+  { label: '인쇄용 원가표 진입 안내', phrase: '인쇄용 원가표는 아직 준비 중인 유료 기능입니다. 출시되면 알려 드리겠습니다.' },
+];
+
+describe('잠금 진입 안내 Key 와 문구', () => {
+  test('pricing-view.tsx 가 UX_I3.pricingLockedNotice 를 단다', () => {
+    expect(sourceOf(VIEW)).toMatch(/UX_I3\.pricingLockedNotice(?![A-Za-z0-9_])/);
+  });
+
+  test('가격 안내 소스에 증분 2 잠금 진입 안내 Key 가 남아 있지 않다', () => {
+    expect(ALL_SOURCE).not.toMatch(/menu_cost_ratio_calculator_i2\.03\.locked/);
+  });
+
+  test.each(LOCKED_NOTICE_PHRASES)('pricing-view.tsx 에 $label 문구가 있다', ({ phrase }) => {
+    expect(sourceOf(VIEW)).toMatch(shown(phrase));
+  });
+});

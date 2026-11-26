@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, type JSX } from 'react';
 import { trackView } from '../lib/analytics';
-import { ROUTES, type AppNavigator, type PricingSource } from '../lib/nav';
+import { isLockedSource, ROUTES, type AppNavigator, type PricingSource } from '../lib/nav';
 import type { PreregisterClient } from '../lib/preregister';
 import { PreregisterForm } from './pricing/preregister-form';
 import { PricingView } from './pricing/pricing-view';
@@ -15,6 +15,7 @@ export function PricingScreen(props: { source: PricingSource; navigator: AppNavi
     if (viewed.current) return;
     viewed.current = true;
     trackView({ name: 'pricing_viewed', params: { source } });
+    if (isLockedSource(source)) trackView({ name: 'locked_pricing_viewed', params: { source } });
   }, [source]);
 
   // 검색에서 바로 들어와 앞 화면이 없으면 메뉴 원가로 간다.
@@ -25,7 +26,7 @@ export function PricingScreen(props: { source: PricingSource; navigator: AppNavi
 
   return (
     <PricingView source={source} onClose={close}>
-      <PreregisterForm navigator={navigator} client={props.client} />
+      <PreregisterForm source={source} navigator={navigator} client={props.client} />
     </PricingView>
   );
 }
@@ -41,7 +42,7 @@ const STATIC_NAVIGATOR: AppNavigator = {
 export function PricingFallback(): JSX.Element {
   return (
     <PricingView source="nav" onClose={() => undefined}>
-      <PreregisterForm navigator={STATIC_NAVIGATOR} />
+      <PreregisterForm source="nav" navigator={STATIC_NAVIGATOR} />
     </PricingView>
   );
 }

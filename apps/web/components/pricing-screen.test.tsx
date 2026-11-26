@@ -3,21 +3,63 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi, type Mock } from 'vitest';
 import type { PreregisterClient, PreregisterResult } from '../lib/preregister';
-import { eventually, queryKey, requireKey, textOf, typeInto, valueOf } from '../test/acceptance/support/dom';
+import { eventsOf, eventually, queryKey, requireKey, textOf, typeInto, valueOf } from '../test/acceptance/support/dom';
 import { createFakeNavigator } from '../test/acceptance/support/fake-navigator';
+import { queryI3 } from '../test/acceptance/support/i3-dom';
+import { seedConsent } from '../test/acceptance/support/seed';
 import { PricingScreen } from './pricing-screen';
 
 describe('한도 안내', () => {
-  test('메뉴 한도에 막혀 가격 안내를 열면 맨 위에 한도 안내가 보인다', () => {
+  test('메뉴 한도에 막혀 가격 안내를 열면 맨 위에 한도 안내만 보이고 잠금 진입 안내는 없다', () => {
     render(<PricingScreen source="limit_reached" navigator={createFakeNavigator()} />);
 
     expect(queryKey('03.limit_notice')).not.toBeNull();
+    expect(queryI3('03.locked_notice')).toBeNull();
   });
 
-  test('유료 기능 링크로 가격 안내를 열면 한도 안내가 없다', () => {
+  test('유료 기능 링크로 가격 안내를 열면 한도 안내도 잠금 진입 안내도 없다', () => {
     render(<PricingScreen source="nav" navigator={createFakeNavigator()} />);
 
     expect(queryKey('03.limit_notice')).toBeNull();
+    expect(queryI3('03.locked_notice')).toBeNull();
+  });
+});
+
+describe('잠금 진입 안내', () => {
+  test.each([
+    {
+      name: '단가 변동 이력',
+      source: 'history_locked' as const,
+      notice: '단가 변동 이력은 아직 준비 중인 유료 기능입니다. 출시되면 알려 드리겠습니다.',
+    },
+    {
+      name: '인쇄용 원가표',
+      source: 'print_locked' as const,
+      notice: '인쇄용 원가표는 아직 준비 중인 유료 기능입니다. 출시되면 알려 드리겠습니다.',
+    },
+  ])('$name 잠금 링크로 가격 안내를 열면 맨 위에 그 기능의 준비 중 안내만 보이고 한도 안내는 없다', ({ source, notice }) => {
+    render(<PricingScreen source={source} navigator={createFakeNavigator()} />);
+
+    expect(textOf(queryI3('03.locked_notice'))).toBe(notice);
+    expect(queryKey('03.limit_notice')).toBeNull();
+  });
+});
+
+describe('가격 노출 이벤트', () => {
+  test('인쇄용 원가표 잠금 링크로 열면 가격 노출 뒤에 잠금 가격 노출이 같은 진입 경로로 한 번씩 나간다', () => {
+    seedConsent();
+    render(<PricingScreen source="print_locked" navigator={createFakeNavigator()} />);
+
+    expect(eventsOf('pricing_viewed').map((event) => event.params)).toEqual([{ source: 'print_locked' }]);
+    expect(eventsOf('locked_pricing_viewed').map((event) => event.params)).toEqual([{ source: 'print_locked' }]);
+  });
+
+  test.each(['nav', 'limit_reached'] as const)('진입 경로가 %s 이면 가격 노출만 나가고 잠금 가격 노출은 없다', (source) => {
+    seedConsent();
+    render(<PricingScreen source={source} navigator={createFakeNavigator()} />);
+
+    expect(eventsOf('pricing_viewed').map((event) => event.params)).toEqual([{ source }]);
+    expect(eventsOf('locked_pricing_viewed')).toHaveLength(0);
   });
 });
 
@@ -118,5 +160,37 @@ describe('사전 등록', () => {
     await user.click(requireKey('03.preregister_submit'));
 
     expect(client.submit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('사전 등록 이벤트의 진입 경로', () => {
+  test('단가 변동 이력 잠금 링크로 와서 실패한 뒤 다시 보내기로 등록하면 두 등록 이벤트가 그 진입 경로를 싣고 한 번씩 나간다', async () => {
+    seedConsent();
+    const user = userEvent.setup();
+    const client = fakeClient({ ok: false, reason: 'offline' }, { ok: true });
+    render(<PricingScreen source="history_locked" navigator={createFakeNavigator()} client={client} />);
+    await typeInto(user, requireKey('03.email_input'), 'cafe@example.com');
+    await user.click(requireKey('03.preregister_submit'));
+    await eventually(() => expect(queryKey('03.retry')).not.toBeNull());
+
+    await user.click(requireKey('03.retry'));
+
+    await eventually(() => expect(queryKey('03.submit_done')).not.toBeNull());
+    const expected = [{ plan: 'monthly', source: 'history_locked' }];
+    expect(eventsOf('preregister_submitted').map((event) => event.params)).toEqual(expected);
+    expect(eventsOf('locked_preregister_submitted').map((event) => event.params)).toEqual(expected);
+  });
+
+  test('메뉴 한도에 막혀 와서 등록하면 등록 이벤트만 한도 진입 경로를 싣고 나간다', async () => {
+    seedConsent();
+    const user = userEvent.setup();
+    render(<PricingScreen source="limit_reached" navigator={createFakeNavigator()} client={fakeClient({ ok: true })} />);
+    await typeInto(user, requireKey('03.email_input'), 'cafe@example.com');
+
+    await user.click(requireKey('03.preregister_submit'));
+
+    await eventually(() => expect(queryKey('03.submit_done')).not.toBeNull());
+    expect(eventsOf('preregister_submitted').map((event) => event.params)).toEqual([{ plan: 'monthly', source: 'limit_reached' }]);
+    expect(eventsOf('locked_preregister_submitted')).toHaveLength(0);
   });
 });

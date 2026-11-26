@@ -13,14 +13,15 @@ export type LockedSource = 'history_locked' | 'print_locked';
 export type LockedFeature = 'history' | 'print';
 export const LOCKED_SOURCE: Record<LockedFeature, LockedSource> = { history: 'history_locked', print: 'print_locked' };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁. 구현하는 task 가 이 줄을 지운다
+const PRICING_SOURCES: readonly PricingSource[] = ['limit_reached', 'nav', 'history_locked', 'print_locked'];
+
 export function isLockedSource(source: PricingSource): source is LockedSource {
-  return false;
+  return source === 'history_locked' || source === 'print_locked';
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁. 구현하는 task 가 이 줄을 지운다
+// 넷 가운데 하나와 글자가 똑같을 때만 그 값을 쓰고, 없거나 모르는 값은 nav 로 본다.
 export function parsePricingSource(value: string | null | undefined): PricingSource {
-  return 'nav';
+  return PRICING_SOURCES.find((source) => source === value) ?? 'nav';
 }
 
 const IN_APP_KEY = 'mcr.nav.inapp.v1';

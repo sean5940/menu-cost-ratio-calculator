@@ -7,7 +7,7 @@ export type Consent = 'accepted' | 'rejected' | null;
 export type AnalyticsEvent =
   | { name: 'page_view'; params: { page_location: string } }
   | { name: 'pricing_viewed'; params: { source: PricingSource } }
-  | { name: 'preregister_submitted'; params: { plan: Plan } }
+  | { name: 'preregister_submitted'; params: { plan: Plan; source: PricingSource } }
   | { name: 'menu_saved'; params: { menu_count: number; ingredient_count: number } }
   | { name: 'price_updated'; params: { method: 'manual' | 'paste'; item_count: number; days_since_first_save: number | null } }
   | { name: 'menu_limit_reached'; params: { menu_count: number } }

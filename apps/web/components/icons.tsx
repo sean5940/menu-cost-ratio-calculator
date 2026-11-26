@@ -78,6 +78,15 @@ export function CheckIcon(props: { className?: string }): JSX.Element {
   );
 }
 
+export function LockIcon(props: { className?: string }): JSX.Element {
+  return (
+    <LineIcon className={props.className}>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </LineIcon>
+  );
+}
+
 // 돌리는 움직임은 쓰는 쪽이 className 으로 준다(animate-spin).
 export function SpinnerIcon(props: { className?: string }): JSX.Element {
   return (
