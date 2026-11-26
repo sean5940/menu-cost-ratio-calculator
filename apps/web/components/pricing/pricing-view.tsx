@@ -2,6 +2,7 @@ import type { JSX, ReactNode } from 'react';
 import { isLockedSource, type LockedSource, type PricingSource } from '../../lib/nav';
 import { UX_I3 } from '../../lib/ux-keys';
 import { CloseIcon, LockIcon } from '../icons';
+import { PageFrame } from '../page-frame';
 
 // pricing-keys 정적 시험이 소스에서 Key 리터럴과 문구를 찾으므로 둘 다 글자 그대로 적는다.
 const FEATURES = [
@@ -32,20 +33,22 @@ const LOCKED_NOTICE: Record<LockedSource, string> = {
 // 사전 등록 폼은 children 으로 받아 기능 셋 아래에 둔다.
 export function PricingView(props: { source: PricingSource; onClose(): void; children?: ReactNode }): JSX.Element {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-shell flex-col pb-consent">
-      <header className="flex h-13 items-center gap-1 border-b border-hairline px-2">
-        <button
-          type="button"
-          aria-label="닫기"
-          data-ux-key="ux.menu_cost_ratio_calculator.03.close"
-          onClick={props.onClose}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink"
-        >
-          <CloseIcon />
-        </button>
-        <p className="text-brand font-bold">유료 기능</p>
+    <>
+      <header className="border-b border-hairline">
+        <PageFrame className="flex h-13 items-center gap-1">
+          <button
+            type="button"
+            aria-label="닫기"
+            data-ux-key="ux.menu_cost_ratio_calculator.03.close"
+            onClick={props.onClose}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink"
+          >
+            <CloseIcon />
+          </button>
+          <p className="text-brand font-bold">유료 기능</p>
+        </PageFrame>
       </header>
-      <main className="flex flex-col gap-3 px-4 py-4">
+      <PageFrame as="main" className="flex flex-col gap-3 py-4">
         {props.source === 'limit_reached' ? (
           <p
             data-ux-key="ux.menu_cost_ratio_calculator.03.limit_notice"
@@ -73,7 +76,7 @@ export function PricingView(props: { source: PricingSource; onClose(): void; chi
           ))}
         </ul>
         {props.children}
-      </main>
-    </div>
+      </PageFrame>
+    </>
   );
 }
