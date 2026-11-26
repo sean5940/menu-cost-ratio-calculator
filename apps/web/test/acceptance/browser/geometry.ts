@@ -49,6 +49,11 @@ export function overlapArea(a: Box, b: Box): number {
   return Math.max(0, width) * Math.max(0, height);
 }
 
+// 세로 겹침 길이다. 닿거나 떨어져 있으면 0 이다. 판정선은 호출한 시험이 1 미만으로 둔다.
+export function verticalOverlap(a: Box, b: Box): number {
+  return Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+}
+
 export async function scrollExtent(page: Page): Promise<{ scrollWidth: number; innerWidth: number }> {
   return page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
 }
@@ -60,6 +65,22 @@ export async function scrollToTop(page: Page): Promise<void> {
 
 export async function scrollToDocumentEnd(page: Page): Promise<void> {
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await settle(page);
+}
+
+// 문서 끝으로 스크롤한 뒤 scrollY 가 두 번 읽어 같아질 때까지 기다린다. 시간이 다해도 던지지 않는다.
+export async function scrollToEndSettled(page: Page, timeoutMs = 2000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  let previous = Number.NaN;
+  for (;;) {
+    const current = await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      return window.scrollY;
+    });
+    if (current === previous || Date.now() >= deadline) break;
+    previous = current;
+    await new Promise<void>((resolve) => setTimeout(resolve, 50));
+  }
   await settle(page);
 }
 

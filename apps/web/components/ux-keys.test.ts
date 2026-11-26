@@ -78,7 +78,14 @@ function sourcesIn(dir: string): string[] {
     .map((name) => join(dir, name));
 }
 
-const SCREEN_FILES = ['app-shell.tsx', 'menu-cost-screen.tsx', 'ingredients-screen.tsx', ...sourcesIn('menu-cost'), ...sourcesIn('ingredients')];
+const SCREEN_FILES = [
+  'app-shell.tsx',
+  'menu-cost-screen.tsx',
+  'ingredients-screen.tsx',
+  'menu-row-summary.tsx',
+  ...sourcesIn('menu-cost'),
+  ...sourcesIn('ingredients'),
+];
 const STORE_FILE = '../lib/store.ts';
 
 const SOURCES = new Map<string, string>(
@@ -116,11 +123,12 @@ const PHRASES: Phrase[] = [
   { file: 'menu-cost/target-ratio.tsx', label: '메뉴 수 메뉴 N / 10개', pattern: /메뉴 \{[^}]+\} \/ \{[^}]+\}개/ },
 
   // 메뉴 원가 화면: 목록 줄
-  { file: 'menu-cost/menu-row.tsx', label: '판매가 라벨', pattern: /판매가\{' '\}/ },
-  { file: 'menu-cost/menu-row.tsx', label: '원가율 라벨', pattern: shown('원가율') },
-  { file: 'menu-cost/menu-row.tsx', label: '원가 라벨', pattern: /원가\{' '\}/ },
-  { file: 'menu-cost/menu-row.tsx', label: '마진 라벨', pattern: /마진\{' '\}/ },
-  { file: 'menu-cost/menu-row.tsx', label: '목표 초과 배지', pattern: shown('목표 초과') },
+  // 줄 머리 안쪽 문구는 소개 화면과 같이 쓰는 menu-row-summary.tsx 에 있다
+  { file: 'menu-row-summary.tsx', label: '판매가 라벨', pattern: /판매가 <span/ },
+  { file: 'menu-row-summary.tsx', label: '원가율 라벨', pattern: shown('원가율') },
+  { file: 'menu-row-summary.tsx', label: '원가 라벨', pattern: /원가 <span/ },
+  { file: 'menu-row-summary.tsx', label: '마진 라벨', pattern: /마진 <span/ },
+  { file: 'menu-row-summary.tsx', label: '목표 초과 배지', pattern: shown('목표 초과') },
   { file: 'menu-cost/menu-row.tsx', label: '맞춤 판매가 라벨 목표 N%에 맞춘 판매가', pattern: /목표 \{[^}]+\}%에 맞춘 판매가/ },
 
   // 메뉴 원가 화면: 목록 아래 버튼
@@ -233,5 +241,34 @@ describe('화면 Key', () => {
 describe('화면 명세 문구', () => {
   test.each(PHRASES)('$file 에 $label 문구가 있다', ({ file, pattern }) => {
     expect(sourceOf(file)).toMatch(pattern);
+  });
+});
+
+// 증분 3 화면 02 의 잠금 묶음. Key 상수와 문구가 모두 locked-features.tsx 한 파일에 있다.
+const LOCKED_SOURCE_TEXT = readSource('locked-features.tsx');
+
+const LOCKED_KEY_REFS = ['lockedGroup', 'lockedHistory', 'lockedPrint', 'lockedLabel', 'lockedBadge', 'lockedNote'].map(
+  (name) => `UX_I3.${name}`,
+);
+
+const LOCKED_PHRASES: Array<{ label: string; pattern: RegExp }> = [
+  { label: '잠금 버튼 단가 변동 이력', pattern: shown('단가 변동 이력') },
+  { label: '잠금 버튼 인쇄용 원가표', pattern: shown('인쇄용 원가표') },
+  { label: '배지 유료 예정', pattern: shown('유료 예정') },
+  { label: '묶음 아래 안내', pattern: shown('아직 준비 중인 기능입니다. 누르면 가격과 출시 알림 신청을 봅니다.') },
+  { label: '묶음 이름 유료 예정 기능', pattern: /aria-label="유료 예정 기능"/ },
+];
+
+describe('잠금 묶음 Key 와 문구', () => {
+  test.each(LOCKED_KEY_REFS)('locked-features.tsx 가 %s 를 단다', (ref) => {
+    expect(LOCKED_SOURCE_TEXT).toMatch(new RegExp(`${escapeRegExp(ref)}(?![A-Za-z0-9_])`));
+  });
+
+  test('locked-features.tsx 에 증분 2 잠금 Key 가 남아 있지 않다', () => {
+    expect(LOCKED_SOURCE_TEXT).not.toMatch(/menu_cost_ratio_calculator_i2\.0[23]\.locked/);
+  });
+
+  test.each(LOCKED_PHRASES)('locked-features.tsx 에 $label 문구가 있다', ({ pattern }) => {
+    expect(LOCKED_SOURCE_TEXT).toMatch(pattern);
   });
 });

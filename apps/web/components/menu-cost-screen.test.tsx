@@ -5,7 +5,9 @@ import { describe, expect, test } from 'vitest';
 import { loadData } from '../lib/store';
 import {
   chooseOption,
+  eventsOf,
   pressableOf,
+  queryAllKeys,
   queryKey,
   requireKey,
   requireNth,
@@ -15,7 +17,7 @@ import {
   valueOf,
 } from '../test/acceptance/support/dom';
 import { createFakeNavigator } from '../test/acceptance/support/fake-navigator';
-import { beans, makeMenu, milk, recipeLine, seedData } from '../test/acceptance/support/seed';
+import { beans, makeMenu, milk, recipeLine, seedConsent, seedData } from '../test/acceptance/support/seed';
 import { MenuCostScreen } from './menu-cost-screen';
 
 function seedTenMenus(): void {
@@ -122,6 +124,64 @@ describe('초안 복원', () => {
   });
 });
 
+describe('잠금 기능 노출 이벤트', () => {
+  function seedOneMenu(): void {
+    seedConsent();
+    seedData({ ingredients: [beans], menus: [makeMenu('menu-latte', '카페라테', 4500, [recipeLine(beans, 20, 0)])] });
+  }
+
+  test('메뉴가 하나 있는 화면에서 새 메뉴를 저장해도 잠금 기능 노출 이벤트는 한 건 그대로다', async () => {
+    seedOneMenu();
+    const user = userEvent.setup();
+    render(<MenuCostScreen navigator={createFakeNavigator()} />);
+
+    await fillNewMenu(user);
+    await user.click(requireKey('01.menu_save'));
+
+    expect(loadData().menus).toHaveLength(2);
+    expect(eventsOf('locked_feature_viewed').map((event) => event.params)).toEqual([{ menu_count: 1 }]);
+  });
+
+  test('메뉴 줄의 편집기를 열었다가 취소로 닫아도 잠금 기능 노출 이벤트는 한 건 그대로다', async () => {
+    seedOneMenu();
+    const user = userEvent.setup();
+    render(<MenuCostScreen navigator={createFakeNavigator()} />);
+
+    await user.click(pressableOf(requireRow('01.menu_row', '01.menu_name', '카페라테')) as HTMLElement);
+    await user.click(requireKey('01.menu_cancel'));
+
+    expect(queryKey('01.name_input')).toBeNull();
+    expect(eventsOf('locked_feature_viewed')).toHaveLength(1);
+  });
+
+  test('메뉴가 없는 화면에서 첫 메뉴를 저장하면 잠금 기능 노출 이벤트가 메뉴 수 1 로 한 건 나간다', async () => {
+    seedConsent();
+    seedData({ ingredients: [beans] });
+    const user = userEvent.setup();
+    render(<MenuCostScreen navigator={createFakeNavigator()} />);
+    expect(eventsOf('locked_feature_viewed')).toHaveLength(0);
+
+    await user.click(requireKey('01.empty_add_menu'));
+    await typeInto(user, requireKey('01.name_input'), '아메리카노');
+    await typeInto(user, requireKey('01.price_input'), '3500');
+    await chooseOption(user, requireNth('01.line_ingredient', 0), '원두');
+    await typeInto(user, requireNth('01.line_qty', 0), '20');
+    await user.click(requireKey('01.menu_save'));
+
+    expect(eventsOf('locked_feature_viewed').map((event) => event.params)).toEqual([{ menu_count: 1 }]);
+  });
+
+  test('화면을 닫았다가 다시 열면 잠금 기능 노출 이벤트가 한 건 더 나간다', () => {
+    seedOneMenu();
+    const nav = createFakeNavigator();
+    render(<MenuCostScreen navigator={nav} />).unmount();
+
+    render(<MenuCostScreen navigator={nav} />);
+
+    expect(eventsOf('locked_feature_viewed')).toHaveLength(2);
+  });
+});
+
 describe('목표 원가율', () => {
   function seedOverTargetMenu(): void {
     // 원두 50g 은 1,500원이라 4,500원 메뉴의 원가율이 33.3% 다.
@@ -143,6 +203,32 @@ describe('목표 원가율', () => {
     const row = requireRow('01.menu_row', '01.menu_name', '바닐라라테');
     expect(textOf(row)).toContain('목표 30%에 맞춘 판매가');
     expect(loadData().targetRatio).toBe(30);
+  });
+
+  test('목표를 넘는 메뉴 줄에 증분 1 Key 아홉이 하나씩 달리고 각 값이 보인다', () => {
+    seedOverTargetMenu();
+    render(<MenuCostScreen navigator={createFakeNavigator()} />);
+
+    const row = requireRow('01.menu_row', '01.menu_name', '바닐라라테');
+    const shownIn = (short: string): string[] => queryAllKeys(short, row).map(textOf);
+    expect(row.getAttribute('data-ux-key')).toBe('ux.menu_cost_ratio_calculator.01.menu_row');
+    expect(shownIn('01.menu_toggle')).toHaveLength(1);
+    expect({
+      name: shownIn('01.menu_name'),
+      price: shownIn('01.menu_price'),
+      ratio: shownIn('01.menu_ratio'),
+      overTarget: shownIn('01.over_target'),
+      cost: shownIn('01.menu_cost'),
+      margin: shownIn('01.menu_margin'),
+    }).toEqual({
+      name: ['바닐라라테'],
+      price: ['4,500원'],
+      ratio: ['33.3%'],
+      overTarget: ['목표 초과'],
+      cost: ['1,500원'],
+      margin: ['3,000원'],
+    });
+    expect(shownIn('01.suggested_price')).toHaveLength(1);
   });
 
   test('목표 원가율을 50 으로 바꾸면 그 줄의 목표 초과 배지와 맞춤 판매가가 사라진다', async () => {

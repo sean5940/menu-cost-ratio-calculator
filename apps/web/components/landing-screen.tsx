@@ -118,7 +118,7 @@ export function LandingScreen(props: { navigator: AppNavigator; referrer?: strin
           </ol>
         </section>
       </PageFrame>
-      <PageFrame as="footer" className="flex flex-col gap-3">
+      <PageFrame as="footer" className="flex flex-col gap-3 pb-4">
         <h2 className="text-xl font-bold break-keep">우리 가게 메뉴로 계산해 보세요</h2>
         <p className="text-body break-keep">재료 하나와 메뉴 하나만 넣어도 원가율이 바로 나옵니다.</p>
         <a

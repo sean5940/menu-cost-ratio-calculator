@@ -1,7 +1,7 @@
 import { useId, useMemo, useRef, useState, type FormEvent, type JSX, type MouseEvent } from 'react';
 import { track } from '../../lib/analytics';
 import { formatWon } from '../../lib/format';
-import { ROUTES, type AppNavigator } from '../../lib/nav';
+import { isLockedSource, ROUTES, type AppNavigator, type PricingSource } from '../../lib/nav';
 import { createFirestorePreregisterClient, isValidEmail, type Plan, type PreregisterClient } from '../../lib/preregister';
 import { CheckIcon, SpinnerIcon, WarningIcon } from '../icons';
 
@@ -50,7 +50,9 @@ function PlanOption(props: {
 
 // 요금 주기·이메일을 받아 출시 알림을 등록하는 폼. 보내기 결과에 따라 같은 자리에서 오류·실패·완료로 바뀐다.
 // client 를 안 주면 Firestore 클라이언트를 한 번 만든다. 만들기만 해서는 네트워크를 열지 않는다.
-export function PreregisterForm(props: { navigator: AppNavigator; client?: PreregisterClient }): JSX.Element {
+// source 는 가격 안내를 처음 연 진입 경로다. 「다시 보내기」 로 성공해도 같은 값을 싣는다.
+export function PreregisterForm(props: { source: PricingSource; navigator: AppNavigator; client?: PreregisterClient }): JSX.Element {
+  const { source } = props;
   const client = useMemo(() => props.client ?? createFirestorePreregisterClient(), [props.client]);
   const baseId = useId();
   const emailRef = useRef<HTMLInputElement>(null);
@@ -74,7 +76,8 @@ export function PreregisterForm(props: { navigator: AppNavigator; client?: Prere
     setStatus('sending');
     const result = await client.submit(value, plan);
     if (result.ok) {
-      track({ name: 'preregister_submitted', params: { plan } });
+      track({ name: 'preregister_submitted', params: { plan, source } });
+      if (isLockedSource(source)) track({ name: 'locked_preregister_submitted', params: { plan, source } });
       setStatus('done');
     } else {
       setStatus(result.reason);

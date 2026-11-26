@@ -1,6 +1,7 @@
 'use client';
 import type { JSX, MouseEvent, ReactNode } from 'react';
 import { ROUTES, type AppNavigator } from '../lib/nav';
+import { PageFrame } from './page-frame';
 
 // ux-keys 정적 시험이 소스에서 Key 리터럴을 세므로 전체 값을 화면 번호별로 그대로 적는다.
 // 탭 Key 는 지금 화면이 아닌 쪽 탭에만 있다.
@@ -38,19 +39,21 @@ export function AppShell(props: { screen: '01' | '02'; navigator: AppNavigator; 
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-shell flex-col pb-consent">
-      <header className="flex h-13 items-center justify-between border-b border-hairline px-4">
-        <p className="text-brand font-bold">메뉴 원가표</p>
-        <a
-          href={ROUTES.pricing('nav')}
-          data-ux-key={keys.pricing}
-          onClick={(event) => follow(event, ROUTES.pricing('nav'))}
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
-        >
-          유료 기능
-        </a>
+    <>
+      <header className="border-b border-hairline">
+        <PageFrame className="flex h-13 items-center justify-between">
+          <p className="text-brand font-bold">메뉴 원가표</p>
+          <a
+            href={ROUTES.pricing('nav')}
+            data-ux-key={keys.pricing}
+            onClick={(event) => follow(event, ROUTES.pricing('nav'))}
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
+          >
+            유료 기능
+          </a>
+        </PageFrame>
       </header>
-      <nav className="flex h-11.5">
+      <PageFrame as="nav" className="flex h-11.5">
         <a
           href={ROUTES.app}
           data-ux-key={keys.menusTab}
@@ -69,8 +72,10 @@ export function AppShell(props: { screen: '01' | '02'; navigator: AppNavigator; 
         >
           재료 단가표
         </a>
-      </nav>
-      <main className="flex flex-col gap-3 px-4 py-4">{props.children}</main>
-    </div>
+      </PageFrame>
+      <PageFrame as="main" className="flex flex-col gap-3 py-4">
+        {props.children}
+      </PageFrame>
+    </>
   );
 }

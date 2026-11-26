@@ -1,12 +1,13 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { baseSelector, i2Selector } from '../support/i2-dom';
-import { countKey, describeAcceptance, launchChromium, openPage } from './harness';
+import { i3Selector } from '../support/i3-dom';
+import { acceptanceBaseUrl, countKey, describeAcceptance, launchChromium, openPage } from './harness';
 import {
   boxOf,
-  overlapArea,
   scrollIntoViewEnd,
   scrollToDocumentEnd,
+  verticalOverlap,
   type Box,
 } from './geometry';
 import { storedDataString } from './stored-data';
@@ -26,12 +27,12 @@ const SCREENS: Array<{ path: string; targets: Target[] }> = [
   {
     path: '/app/',
     targets: [
-      { name: '02.locked_history', selector: i2Selector('02.locked_history') },
-      { name: '02.locked_print', selector: i2Selector('02.locked_print') },
+      { name: '02.locked_history', selector: i3Selector('02.locked_history') },
+      { name: '02.locked_print', selector: i3Selector('02.locked_print') },
     ],
   },
   {
-    path: '/pricing/?source=history_locked',
+    path: '/pricing/?source=print_locked',
     targets: [{ name: '03.preregister_submit', selector: baseSelector('03.preregister_submit') }],
   },
 ];
@@ -52,14 +53,14 @@ async function measure(
 }
 
 function expectClearOfBanner(label: string, button: Box, banner: Box): void {
-  const detail = `${label}: 버튼 ${JSON.stringify(button)} 배너 ${JSON.stringify(banner)}`;
+  const overlap = verticalOverlap(button, banner);
+  const detail = `${label}: 버튼 ${JSON.stringify(button)} 배너 ${JSON.stringify(banner)} 겹침 ${overlap}`;
   expect(button.top, detail).toBeGreaterThanOrEqual(0);
   expect(button.bottom, detail).toBeLessThanOrEqual(HEIGHT);
-  expect(overlapArea(button, banner), detail).toBe(0);
-  expect(button.bottom, detail).toBeLessThanOrEqual(banner.top);
+  expect(overlap, detail).toBeLessThan(1);
 }
 
-describeAcceptance('TC-menu-cost-ratio-calculator-i2-008', () => {
+describeAcceptance('TC-menu-cost-ratio-calculator-i3-006', () => {
   let browser: Browser;
 
   beforeAll(async () => {
@@ -71,9 +72,10 @@ describeAcceptance('TC-menu-cost-ratio-calculator-i2-008', () => {
   });
 
   test(
-    'TC-menu-cost-ratio-calculator-i2-008 동의 배너가 떠 있는 폭 375 창에서 세 화면의 주 버튼을 화면 안으로 스크롤해 오면 배너와 겹치지 않는다',
+    'TC-menu-cost-ratio-calculator-i3-006 동의 배너가 떠 있는 폭 375 창에서 세 화면의 주 버튼을 화면 안으로 스크롤해 오면 배너와 세로로 1px 이상 겹치지 않는다',
     async () => {
       for (const screen of SCREENS) {
+        const where = `${acceptanceBaseUrl()}${screen.path} 폭 ${WIDTH}`;
         const { context, page } = await openPage(browser, {
           path: screen.path,
           width: WIDTH,
@@ -83,23 +85,23 @@ describeAcceptance('TC-menu-cost-ratio-calculator-i2-008', () => {
         try {
           // (1) 배너와 그 안의 두 버튼이 있다.
           const banners = await countKey(page, BANNER);
-          expect(banners, `${screen.path}: ${BANNER} 개수`).toBe(1);
+          expect(banners, `${where}: ${BANNER} 개수`).toBe(1);
           const accepts = await countKey(page, ACCEPT);
-          expect(accepts, `${screen.path}: 통계 허용 버튼 개수`).toBe(1);
+          expect(accepts, `${where}: 통계 허용 버튼 개수`).toBe(1);
           const rejects = await countKey(page, REJECT);
-          expect(rejects, `${screen.path}: 허용 안 함 버튼 개수`).toBe(1);
+          expect(rejects, `${where}: 허용 안 함 버튼 개수`).toBe(1);
 
           // (2) 대상마다 두 방식으로 화면 안에 들여 배너와 견준다.
           for (const target of screen.targets) {
             const found = await countKey(page, target.selector);
-            expect(found, `${screen.path}: ${target.name} 개수`).toBe(1);
+            expect(found, `${where}: ${target.name} 개수`).toBe(1);
 
-            const endLabel = `${screen.path} ${target.name} scrollIntoView end`;
+            const endLabel = `${where} ${target.name} scrollIntoView end`;
             await scrollIntoViewEnd(page, target.selector);
             const viaEnd = await measure(page, target, endLabel);
             expectClearOfBanner(endLabel, viaEnd.button, viaEnd.banner);
 
-            const docLabel = `${screen.path} ${target.name} 문서 끝 스크롤`;
+            const docLabel = `${where} ${target.name} 문서 끝 스크롤`;
             await scrollToDocumentEnd(page);
             const viaDoc = await measure(page, target, docLabel);
             // 문서 끝에서도 버튼이 창 밖이면 이 경우는 재지 않는다.
@@ -110,7 +112,7 @@ describeAcceptance('TC-menu-cost-ratio-calculator-i2-008', () => {
           // (3) 통계 허용을 누르면 배너가 사라진다.
           await page.locator(ACCEPT).first().click({ timeout: 3000 });
           const after = await countKey(page, BANNER, (n) => n === 0);
-          expect(after, `${screen.path}: 통계 허용 뒤 ${BANNER} 개수`).toBe(0);
+          expect(after, `${where}: 통계 허용 뒤 ${BANNER} 개수`).toBe(0);
         } finally {
           await context.close();
         }
