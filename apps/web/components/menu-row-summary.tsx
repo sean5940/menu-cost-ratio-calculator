@@ -10,6 +10,10 @@ export function MenuRowSummary(props: {
   costText: string;
   marginText: string;
   ratioKey?: string;
+  // 표시 요소마다 달 data-ux-key. ratio 가 있으면 ratioKey 보다 앞선다. 아직 그리기에 쓰지 않는다(TASK-2 가 채운다).
+  keys?: { row?: string; name?: string; price?: string; ratio?: string; cost?: string; margin?: string };
+  // 목표 초과 표시. 기본 false. 아직 그리기에 쓰지 않는다(TASK-2 가 채운다).
+  overTarget?: boolean;
 }): JSX.Element {
   return (
     <span className="flex w-full flex-col gap-2">
