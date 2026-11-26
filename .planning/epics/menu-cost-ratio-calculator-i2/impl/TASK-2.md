@@ -4,7 +4,7 @@ doc-type: impl-plan
 template-version: impl-plan/v1.3
 created: 2026-11-27
 last-reviewed: 2026-11-27
-status: draft
+status: active
 epic-key: menu-cost-ratio-calculator-i2
 task-id: TASK-2
 input-docs:
@@ -234,13 +234,14 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V3 (가)(나) 충족 · unit apps/web/lib/nav.test.ts (V3 (다)(라)는 batch 2·3 몫이라 이 batch 에서는 대상 밖). `gate_verify.sh --only apps/web/lib/nav.test.ts` green, 전체 게이트(next build·eslint·tsc·vitest) green | skip: graphify MCP 연결 실패(CONNECTION_CLOSED). export 시그니처·타입은 스텁 그대로이고 본문만 채웠다. Grep 으로 `apps/web` 호출자를 세면 시험 밖 0, 인수 시험 `tc-i2-004.test.tsx` 1곳이 `parsePricingSource` 를 읽는다 | 스텁(항상 `false`·`nav`)이 든 상태에서 새 시험이 5건 red(잠금 둘의 `isLockedSource` 2건, 그대로 돌려줄 `parsePricingSource` 3건)였고 본문을 채우자 green | - 테스트: apps/web/lib/nav.test.ts ← V3 — 케이스 3개(`it.each` 전개 15건) / 경계값 2·단위 변환 0·판정 순서 0·null 빈값 1·화면 동작 0<br>- 테스트 이름: 제목 3개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 3개 = 케이스 3개, 모두 V3 (가)(나)·결함 종류 대응. 대소문자·앞 공백 값은 정확히 일치할 때만 읽는 경계라 `nav` 쪽 한 케이스에 묶었다<br>- 주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V3 (다) 충족 · widget apps/web/components/menu-cost-screen.test.tsx (매핑 표는 V3 행 batch 3 에 적었지만 시나리오 칸이 batch 2 시험을 지목해 이 batch 에서 돌렸다). `gate_verify.sh --only menu-cost-screen.test.tsx --only ux-keys.test.ts` green, 인수 시험 TC-i2-003 도 `--only apps/web/test/acceptance/tc-i2-003.test.tsx` 로 green(V1 의 에뮬레이터 전체 실행은 batch 4·5 몫이라 돌리지 않았다). 전체 게이트(next build·eslint·tsc·vitest) green. V8 중간 확인: `apps/web/components/` 에서 `02.locked_history`·`02.locked_print` 는 시험 파일을 빼면 `locked-features.tsx` 한 파일에만 있다(batch 5 뒤 다시 본다). `ui_lint.py apps/web` 종료 0 | skip: graphify MCP 연결 실패(CONNECTION_CLOSED). 바꾼 export 는 새 함수 `LockIcon` 추가뿐이고 `LockedFeatures` 시그니처는 스텁 그대로다. 호출자는 이 batch 가 만든 `menu-cost-screen.tsx` 한 곳이다 | 변이 넷을 하나씩 넣어 모두 red 를 봤다. 한 번 보내기 표지 확인을 빼면 1번(새 메뉴 저장) red, 표지 확인을 빼고 효과를 매 렌더 돌리면 1·2번 red, 효과를 마운트 한 번만 돌리면 3번(첫 메뉴 저장) red, 표지를 모듈 전역으로 옮기면 4번(다시 열기)을 포함해 4건 red. `ux-keys.test.ts` 는 `locked_note` Key 를 `locked_notes` 로 바꾸자 1건 red. 모두 되돌리고 green | - 테스트: apps/web/components/menu-cost-screen.test.tsx ← V3 (다) — 케이스 4개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 4<br>- 테스트: apps/web/components/ux-keys.test.ts ← 화면 명세 02 Key·문구 정적 검사(구현 메모가 지정, 결함 종류 밖) — 케이스 2개(`test.each` 전개 11건)<br>- 테스트 이름: 제목 6개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 4개 = 케이스 4개, 모두 V3 (다)·화면 동작 대응. 편집기 여닫기 케이스가 잡는 매 렌더 전송 변이는 새 메뉴 저장 케이스도 잡는다. V3 (다)가 이 조작을 따로 지목해 남겼다. 이벤트 전송 판정은 원래 시험 대상 밖이지만 1절 A8 대로 V3 가 지목한 케이스만 썼다<br>- 주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |
 
 ## N. Notes
 
+- 착수 지점: 2603d48
 - 5개 batch 는 책임 단위다. 1 파서, 2 잠금 묶음과 노출 이벤트, 3 가격 안내 진입 안내, 4 이벤트 `source`, 5 두 단 배치. 화면에 보이는 첫 변화는 batch 2 부터다. batch 3 은 가격 안내를 `?source=history_locked` 로 열면 안내가 보인다. batch 4 는 보이는 변화가 없고 이벤트 매개변수만 바뀐다.
 - 화면 파일 여부(편집 경계): batch 1 은 없음. batch 2 는 `locked-features.tsx`·`menu-cost-screen.tsx`(아이콘 `icons.tsx` 포함). batch 3 은 `pricing-view.tsx`. batch 4 는 `preregister-form.tsx`·`pricing-screen.tsx`(보이는 변화 없음). batch 5 는 `app-shell.tsx`·`menu-cost-screen.tsx`·`locked-features.tsx`·`pricing-view.tsx`·`menu-editor.tsx`.
 - 화면 명세 대조: 02 의 구분선·세로 두 링크·높이 48·surface/line/ink·배지·안내 한 줄은 batch 2, 오른쪽 단 320 붙박이는 batch 5. 03 의 진입 안내는 batch 3, 오른쪽 단 400 은 batch 5. 다르게 가는 곳은 판정 요약의 여섯 항목이다.

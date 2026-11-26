@@ -235,3 +235,33 @@ describe('화면 명세 문구', () => {
     expect(sourceOf(file)).toMatch(pattern);
   });
 });
+
+// 증분 2 화면 02 의 잠금 묶음. Key 와 문구가 모두 locked-features.tsx 한 파일에 있다.
+const LOCKED_SOURCE_TEXT = readSource('locked-features.tsx');
+
+const LOCKED_KEYS: string[] = [
+  '02.locked_group',
+  '02.locked_history',
+  '02.locked_print',
+  '02.locked_label',
+  '02.locked_badge',
+  '02.locked_note',
+].map((suffix) => `ux.menu_cost_ratio_calculator_i2.${suffix}`);
+
+const LOCKED_PHRASES: Array<{ label: string; pattern: RegExp }> = [
+  { label: '잠금 버튼 단가 변동 이력', pattern: shown('단가 변동 이력') },
+  { label: '잠금 버튼 인쇄용 원가표', pattern: shown('인쇄용 원가표') },
+  { label: '배지 유료 예정', pattern: shown('유료 예정') },
+  { label: '묶음 아래 안내', pattern: shown('아직 준비 중인 기능입니다. 누르면 가격과 출시 알림 신청을 봅니다.') },
+  { label: '묶음 이름 유료 예정 기능', pattern: /aria-label="유료 예정 기능"/ },
+];
+
+describe('잠금 묶음 Key 와 문구', () => {
+  test.each(LOCKED_KEYS)('locked-features.tsx 에 %s 키 리터럴이 있다', (key) => {
+    expect(LOCKED_SOURCE_TEXT).toMatch(new RegExp(`${escapeRegExp(key)}(?![A-Za-z0-9_])`));
+  });
+
+  test.each(LOCKED_PHRASES)('locked-features.tsx 에 $label 문구가 있다', ({ pattern }) => {
+    expect(LOCKED_SOURCE_TEXT).toMatch(pattern);
+  });
+});
