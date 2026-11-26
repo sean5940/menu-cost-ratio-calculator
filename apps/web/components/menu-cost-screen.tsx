@@ -1,11 +1,12 @@
 'use client';
-import { useEffect, type JSX } from 'react';
+import { useEffect, useRef, type JSX } from 'react';
 import { trackView } from '../lib/analytics';
 import { MENU_DRAFT_KEY, type MenuDraft } from '../lib/draft';
 import type { AppNavigator } from '../lib/nav';
 import { useAppData, useDraft } from '../lib/use-storage';
 import { AppShell } from './app-shell';
 import { PlusIcon } from './icons';
+import { LockedFeatures } from './locked-features';
 import { EmptyState } from './menu-cost/empty-state';
 import { MenuEditor, menuDraftOf, newMenuDraft } from './menu-cost/menu-editor';
 import { MenuRow } from './menu-cost/menu-row';
@@ -19,6 +20,16 @@ export function MenuCostScreen(props: { navigator: AppNavigator }): JSX.Element 
   useEffect(() => {
     trackView({ name: 'page_view', params: { page_location: window.location.href } });
   }, []);
+
+  // 잠금 묶음 노출 이벤트는 화면이 떠 있는 동안 한 번만 보낸다.
+  // 서버 렌더와 하이드레이션 첫 렌더에서는 메뉴가 0개라서 저장소를 읽어 메뉴가 생긴 뒤에 보낸다.
+  const lockedViewSent = useRef(false);
+  const menuCount = data.menus.length;
+  useEffect(() => {
+    if (menuCount === 0 || lockedViewSent.current) return;
+    lockedViewSent.current = true;
+    trackView({ name: 'locked_feature_viewed', params: { menu_count: menuCount } });
+  }, [menuCount]);
 
   const editor =
     draft === null ? null : (
@@ -75,6 +86,7 @@ export function MenuCostScreen(props: { navigator: AppNavigator }): JSX.Element 
               메뉴 추가
             </button>
           )}
+          <LockedFeatures navigator={props.navigator} />
         </>
       )}
     </AppShell>

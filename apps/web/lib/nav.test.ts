@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createAppNavigator, LOCKED_SOURCE, ROUTES } from './nav';
+import { createAppNavigator, isLockedSource, LOCKED_SOURCE, parsePricingSource, ROUTES, type PricingSource } from './nav';
 
 function memoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -64,6 +64,31 @@ describe('경로와 잠금 source 상수', () => {
 
   it('잠금 source 로 가격 안내 경로를 만들면 source 가 쿼리에 실린다', () => {
     expect(ROUTES.pricing('history_locked')).toBe('/pricing/?source=history_locked');
+  });
+});
+
+describe('가격 안내 source 읽기', () => {
+  it.each<PricingSource>(['limit_reached', 'nav', 'history_locked', 'print_locked'])(
+    '쿼리 값이 %s 이면 그대로 돌려준다',
+    (source) => {
+      expect(parsePricingSource(source)).toBe(source);
+    },
+  );
+
+  it.each([null, undefined, '', 'unknown', 'Nav', 'HISTORY_LOCKED', 'Print_Locked', ' print_locked'])(
+    '쿼리 값이 %j 처럼 없거나 모르는 값이면 nav 를 돌려준다',
+    (value) => {
+      expect(parsePricingSource(value)).toBe('nav');
+    },
+  );
+
+  it.each<[PricingSource, boolean]>([
+    ['limit_reached', false],
+    ['nav', false],
+    ['history_locked', true],
+    ['print_locked', true],
+  ])('source 가 %s 이면 잠금 진입인지 %s 다', (source, expected) => {
+    expect(isLockedSource(source)).toBe(expected);
   });
 });
 
