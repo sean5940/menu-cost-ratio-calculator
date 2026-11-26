@@ -103,14 +103,41 @@ describe('화면 이벤트 trackView', () => {
     expect(allEvents()).toEqual([]);
   });
 
-  it('동의 전에 두 번 불러도 허용하는 순간 마지막 한 건만 보낸다', async () => {
+  it('동의 전에 이름이 다른 이벤트 둘을 받으면 허용하는 순간 받은 순서대로 둘 다 보낸다', async () => {
     const { trackView, setConsent } = await loadAnalytics();
 
     trackView(appView);
     trackView(pricingView);
     setConsent('accepted');
 
-    expect(allEvents()).toEqual([{ name: 'pricing_viewed', params: { source: 'nav' } }]);
+    expect(allEvents()).toEqual([
+      { name: 'page_view', params: { page_location: 'https://example.test/app/' } },
+      { name: 'pricing_viewed', params: { source: 'nav' } },
+    ]);
+  });
+
+  it('동의 전에 같은 이름을 두 번 받으면 허용하는 순간 마지막 값 한 건만 보낸다', async () => {
+    const { trackView, setConsent } = await loadAnalytics();
+
+    trackView({ name: 'pricing_viewed', params: { source: 'nav' } });
+    trackView({ name: 'pricing_viewed', params: { source: 'history_locked' } });
+    setConsent('accepted');
+
+    expect(allEvents()).toEqual([{ name: 'pricing_viewed', params: { source: 'history_locked' } }]);
+  });
+
+  it('같은 이름을 다시 받으면 그 이름은 마지막으로 받은 차례에 보낸다', async () => {
+    const { trackView, setConsent } = await loadAnalytics();
+
+    trackView(appView);
+    trackView(pricingView);
+    trackView({ name: 'page_view', params: { page_location: 'https://example.test/app/?again' } });
+    setConsent('accepted');
+
+    expect(allEvents()).toEqual([
+      { name: 'pricing_viewed', params: { source: 'nav' } },
+      { name: 'page_view', params: { page_location: 'https://example.test/app/?again' } },
+    ]);
   });
 
   it('보류한 이벤트는 한 번 보낸 뒤 비워져 다시 허용해도 되풀이해 보내지 않는다', async () => {
@@ -162,6 +189,77 @@ describe('화면 이벤트 trackView', () => {
     trackView(appView);
 
     expect(allEvents()).toEqual([{ name: 'page_view', params: { page_location: 'https://example.test/app/' } }]);
+  });
+});
+
+describe('검색 유입 판정 isSearchReferrer', () => {
+  const landing = 'https://menu-wonga.web.app/';
+
+  it('리퍼러가 검색 엔진 여섯 곳의 도메인이나 하위 도메인이면 참이다', async () => {
+    const { isSearchReferrer } = await loadAnalytics();
+    const referrers = [
+      'https://www.google.com/',
+      'https://search.naver.com/search.naver?query=원가',
+      'https://search.daum.net/search?q=원가',
+      'https://www.bing.com/search?q=원가',
+      'https://search.yahoo.com/search?p=원가',
+      'https://duckduckgo.com/',
+    ];
+
+    expect(referrers.map((referrer) => [referrer, isSearchReferrer(referrer, landing)])).toEqual(
+      referrers.map((referrer) => [referrer, true]),
+    );
+  });
+
+  it('리퍼러가 빈 문자열이거나 주소가 아니면 거짓이다', async () => {
+    const { isSearchReferrer } = await loadAnalytics();
+
+    expect([isSearchReferrer('', landing), isSearchReferrer('not a url', landing)]).toEqual([false, false]);
+  });
+
+  it('리퍼러가 검색 엔진이 아니면 도메인을 흉내 낸 호스트도 거짓이다', async () => {
+    const { isSearchReferrer } = await loadAnalytics();
+
+    expect([
+      isSearchReferrer('https://example.com/', landing),
+      isSearchReferrer('https://google.com.example.net/', landing),
+      isSearchReferrer('https://notgoogle.com/', landing),
+    ]).toEqual([false, false, false]);
+  });
+
+  it('리퍼러가 http 나 https 가 아닌 주소이면 검색 엔진 호스트여도 거짓이다', async () => {
+    const { isSearchReferrer } = await loadAnalytics();
+
+    expect(isSearchReferrer('ftp://www.google.com/', landing)).toBe(false);
+  });
+
+  it('소개 화면 주소의 utm_medium 이 cpc 이면 검색 엔진에서 와도 거짓이다', async () => {
+    const { isSearchReferrer } = await loadAnalytics();
+
+    expect(isSearchReferrer('https://www.google.com/', `${landing}?utm_medium=cpc`)).toBe(false);
+  });
+
+  it('소개 화면 주소의 utm_medium 이 organic 이면 참이다', async () => {
+    const { isSearchReferrer } = await loadAnalytics();
+
+    expect(isSearchReferrer('https://www.google.com/', `${landing}?utm_medium=organic`)).toBe(true);
+  });
+
+  it('소개 화면 주소를 읽을 수 없으면 utm_medium 이 없는 것으로 보아 참이다', async () => {
+    const { isSearchReferrer } = await loadAnalytics();
+
+    expect(isSearchReferrer('https://www.google.com/', 'not a url')).toBe(true);
+  });
+
+  it('소개 화면 주소를 주지 않으면 지금 창의 주소에서 utm_medium 을 읽는다', async () => {
+    const { isSearchReferrer } = await loadAnalytics();
+    const before = `${window.location.pathname}${window.location.search}`;
+
+    window.history.pushState({}, '', '/?utm_medium=cpc');
+    const paid = isSearchReferrer('https://www.google.com/');
+    window.history.pushState({}, '', before);
+
+    expect([paid, isSearchReferrer('https://www.google.com/')]).toEqual([false, true]);
   });
 });
 

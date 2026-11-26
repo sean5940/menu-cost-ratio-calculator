@@ -7,7 +7,8 @@
     "build": "next build",
     "build:acceptance": "PREREGISTER_EMULATOR_HOST=127.0.0.1:8080 SDLC_SITE_URL=http://127.0.0.1:5005 next build",
     "test:acceptance": "PREREGISTER_EMULATOR_HOST=127.0.0.1:8080 ACCEPTANCE_BASE_URL=http://127.0.0.1:5005 vitest run test/acceptance --reporter=default --reporter=json --outputFile.json=.vitest/ultra-acceptance-report.json",
-    "playwright:install": "playwright install chromium"
+    "playwright:install": "playwright install chromium",
+    "og:image": "node scripts/make-og-image.mjs"
   },
   "dependencies": {
     "firebase": "^13.3.0",
