@@ -4,10 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import { MenuCostScreen } from '../../components/menu-cost-screen';
 import { PricingScreen } from '../../components/pricing-screen';
-import { parsePricingSource } from '../../lib/nav';
 import { allEvents, eventsOf, queryKey, requireKey, textOf } from './support/dom';
 import { createFakeNavigator } from './support/fake-navigator';
-import { clearDataLayer, requireI2 } from './support/i2-dom';
+import { clearDataLayer } from './support/i2-dom';
+import { parseSourceSafely, requireI3 } from './support/i3-dom';
 import { beans, makeMenu, recipeLine, seedConsent, seedData } from './support/seed';
 
 const CASES = {
@@ -32,7 +32,7 @@ async function openFrom(feature: 'history' | 'print'): Promise<void> {
   const nav = createFakeNavigator();
 
   const menuScreen = render(<MenuCostScreen navigator={nav} />);
-  const lockedButton = requireI2(`02.locked_${feature}`);
+  const lockedButton = requireI3(`02.locked_${feature}`);
   expect(lockedButton.getAttribute('href')).toBe(expected.href);
   await user.click(lockedButton);
   expect(nav.push).toHaveBeenCalledTimes(1);
@@ -42,7 +42,7 @@ async function openFrom(feature: 'history' | 'print'): Promise<void> {
   expect(clicked[0].params).toEqual({ feature });
 
   const pushed = nav.push.mock.calls[0][0];
-  const source = parsePricingSource(new URL(pushed, 'http://localhost').searchParams.get('source'));
+  const source = parseSourceSafely(new URL(pushed, 'http://localhost').searchParams.get('source'));
   expect(source).toBe(expected.source);
   menuScreen.unmount();
 
@@ -51,7 +51,7 @@ async function openFrom(feature: 'history' | 'print'): Promise<void> {
   expect(textOf(queryKey('03.price_yearly'))).toContain('39,000원');
   requireKey('03.email_input');
   expect(textOf(queryKey('03.preregister_submit'))).toBe('출시 알림 받기');
-  expect(textOf(requireI2('03.locked_notice'))).toBe(expected.notice);
+  expect(textOf(requireI3('03.locked_notice'))).toBe(expected.notice);
   expect(queryKey('03.limit_notice')).toBeNull();
 
   const pricingViewed = eventsOf('pricing_viewed');
@@ -64,7 +64,7 @@ async function openFrom(feature: 'history' | 'print'): Promise<void> {
   pricing.unmount();
 }
 
-test('TC-menu-cost-ratio-calculator-i2-004 잠금 버튼을 누르면 그 버튼의 feature 가 나가고 같은 source 로 가격 안내가 열려 월 3,900원·연 39,000원과 사전 등록 폼이 보인다', async () => {
+test('TC-menu-cost-ratio-calculator-i3-002 잠금 버튼을 누르면 그 버튼의 feature 가 나가고 같은 source 로 가격 안내가 열려 월 3,900원·연 39,000원과 사전 등록 폼이 보인다', async () => {
   seedConsent();
   seedData({
     ingredients: [beans],
