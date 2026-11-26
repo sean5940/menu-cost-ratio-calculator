@@ -5,18 +5,41 @@ import { describe, expect, test, vi, type Mock } from 'vitest';
 import type { PreregisterClient, PreregisterResult } from '../lib/preregister';
 import { eventually, queryKey, requireKey, textOf, typeInto, valueOf } from '../test/acceptance/support/dom';
 import { createFakeNavigator } from '../test/acceptance/support/fake-navigator';
+import { queryI2 } from '../test/acceptance/support/i2-dom';
 import { PricingScreen } from './pricing-screen';
 
 describe('한도 안내', () => {
-  test('메뉴 한도에 막혀 가격 안내를 열면 맨 위에 한도 안내가 보인다', () => {
+  test('메뉴 한도에 막혀 가격 안내를 열면 맨 위에 한도 안내만 보이고 잠금 진입 안내는 없다', () => {
     render(<PricingScreen source="limit_reached" navigator={createFakeNavigator()} />);
 
     expect(queryKey('03.limit_notice')).not.toBeNull();
+    expect(queryI2('03.locked_notice')).toBeNull();
   });
 
-  test('유료 기능 링크로 가격 안내를 열면 한도 안내가 없다', () => {
+  test('유료 기능 링크로 가격 안내를 열면 한도 안내도 잠금 진입 안내도 없다', () => {
     render(<PricingScreen source="nav" navigator={createFakeNavigator()} />);
 
+    expect(queryKey('03.limit_notice')).toBeNull();
+    expect(queryI2('03.locked_notice')).toBeNull();
+  });
+});
+
+describe('잠금 진입 안내', () => {
+  test.each([
+    {
+      name: '단가 변동 이력',
+      source: 'history_locked' as const,
+      notice: '단가 변동 이력은 아직 준비 중인 유료 기능입니다. 출시되면 알려 드리겠습니다.',
+    },
+    {
+      name: '인쇄용 원가표',
+      source: 'print_locked' as const,
+      notice: '인쇄용 원가표는 아직 준비 중인 유료 기능입니다. 출시되면 알려 드리겠습니다.',
+    },
+  ])('$name 잠금 링크로 가격 안내를 열면 맨 위에 그 기능의 준비 중 안내만 보이고 한도 안내는 없다', ({ source, notice }) => {
+    render(<PricingScreen source={source} navigator={createFakeNavigator()} />);
+
+    expect(textOf(queryI2('03.locked_notice'))).toBe(notice);
     expect(queryKey('03.limit_notice')).toBeNull();
   });
 });
