@@ -44,6 +44,9 @@ function toMenuInput(draft: MenuDraft): MenuInput {
   };
 }
 
+// 레시피 머리줄과 각 줄이 같은 열을 쓴다. 재료 고르기 92, 사용량은 남는 폭, 로스율 80, 삭제 44 다.
+const RECIPE_GRID = 'grid grid-cols-[92px_minmax(0,1fr)_80px_44px] items-center gap-2';
+
 function controlClass(invalid: boolean): string {
   return `min-h-11 w-full min-w-0 rounded-control border bg-surface px-2 text-base text-ink ${invalid ? 'border-error' : 'border-line'}`;
 }
@@ -143,17 +146,13 @@ export function MenuEditor(props: {
       </div>
 
       <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-1 text-sm font-semibold text-muted">
-          <span id={headId('ingredient')} className="min-w-0 flex-1">
+        <div className={`${RECIPE_GRID} text-sm font-semibold text-muted`}>
+          <span id={headId('ingredient')} className="min-w-0">
             레시피 재료
           </span>
-          <span id={headId('qty')} className="w-21">
-            사용량
-          </span>
-          <span id={headId('loss')} className="w-15">
-            로스율
-          </span>
-          <span aria-hidden="true" className="w-11" />
+          <span id={headId('qty')}>사용량</span>
+          <span id={headId('loss')}>로스율</span>
+          <span aria-hidden="true" />
         </div>
         <ul className="flex flex-col gap-2">
           {draft.lines.map((line, index) => {
@@ -162,13 +161,13 @@ export function MenuEditor(props: {
             const lossError = errors[lossKey];
             return (
               <li key={index} className="flex flex-col gap-1">
-                <div className="flex items-center gap-1">
+                <div className={RECIPE_GRID}>
                   <select
                     data-ux-key="ux.menu_cost_ratio_calculator.01.line_ingredient"
                     aria-labelledby={headId('ingredient')}
                     value={line.ingredientId ?? ''}
                     onChange={(event) => setLine(index, { ingredientId: event.target.value === '' ? null : event.target.value })}
-                    className={`${controlClass(false)} flex-1`}
+                    className={controlClass(false)}
                   >
                     <option value="">재료 고르기</option>
                     {data.ingredients.map((item) => (
@@ -177,7 +176,7 @@ export function MenuEditor(props: {
                       </option>
                     ))}
                   </select>
-                  <span className="flex w-21 shrink-0 items-center gap-1">
+                  <span className="flex min-w-0 items-center gap-1">
                     <input
                       data-ux-key="ux.menu_cost_ratio_calculator.01.line_qty"
                       aria-labelledby={headId('qty')}
@@ -190,7 +189,7 @@ export function MenuEditor(props: {
                     />
                     <span className="w-6 shrink-0 text-body text-muted">{ingredient === undefined ? '' : UNIT_LABEL[ingredient.unit]}</span>
                   </span>
-                  <span className="flex w-15 shrink-0 items-center gap-1">
+                  <span className="flex min-w-0 items-center gap-1">
                     <input
                       id={fieldId(lossKey)}
                       data-ux-key="ux.menu_cost_ratio_calculator.01.line_loss"

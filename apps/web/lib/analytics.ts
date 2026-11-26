@@ -33,7 +33,15 @@ declare global {
   }
 }
 
-const SEARCH_ENGINE_DOMAINS = ['google.com', 'naver.com', 'daum.net', 'bing.com', 'yahoo.com', 'duckduckgo.com'];
+// 검색 결과 페이지 호스트만 검색으로 본다. 블로그·카페·뉴스 같은 같은 회사의 다른 서비스는 빼려고 하위 도메인 전체를 받지 않는다.
+// 앞의 www. 또는 m. 하나를 뗀 값으로 견준다. 구글은 나라별 도메인(google.de·google.co.kr·google.com.au)도 받는다.
+const SEARCH_HOSTS = new Set(['google.com', 'search.naver.com', 'search.daum.net', 'bing.com', 'search.yahoo.com', 'duckduckgo.com']);
+const GOOGLE_COUNTRY_HOST = /^google\.(?:[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/;
+
+function isSearchHost(hostname: string): boolean {
+  const host = hostname.replace(/^(?:www|m)\./, '');
+  return SEARCH_HOSTS.has(host) || GOOGLE_COUNTRY_HOST.test(host);
+}
 // 동의 전에 받은 화면 이벤트를 이름마다 한 건씩 둔다. 같은 이름이 또 오면 앞의 것은 버려진다.
 // 경로를 함께 두는 까닭: 다른 화면으로 옮긴 뒤 허용하면 앞 화면의 이벤트는 버려야 한다.
 const pending = new Map<ViewEventName, { event: AnalyticsEvent; path: string }>();
@@ -90,7 +98,7 @@ export function isSearchReferrer(referrer: string, pageUrl: string = typeof wind
   } catch {
     return false;
   }
-  if (!SEARCH_ENGINE_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`))) return false;
+  if (!isSearchHost(host)) return false;
   let medium: string | null = null;
   try {
     medium = new URL(pageUrl).searchParams.get('utm_medium');

@@ -78,7 +78,14 @@ function sourcesIn(dir: string): string[] {
     .map((name) => join(dir, name));
 }
 
-const SCREEN_FILES = ['app-shell.tsx', 'menu-cost-screen.tsx', 'ingredients-screen.tsx', ...sourcesIn('menu-cost'), ...sourcesIn('ingredients')];
+const SCREEN_FILES = [
+  'app-shell.tsx',
+  'menu-cost-screen.tsx',
+  'ingredients-screen.tsx',
+  'menu-row-summary.tsx',
+  ...sourcesIn('menu-cost'),
+  ...sourcesIn('ingredients'),
+];
 const STORE_FILE = '../lib/store.ts';
 
 const SOURCES = new Map<string, string>(
@@ -116,11 +123,12 @@ const PHRASES: Phrase[] = [
   { file: 'menu-cost/target-ratio.tsx', label: '메뉴 수 메뉴 N / 10개', pattern: /메뉴 \{[^}]+\} \/ \{[^}]+\}개/ },
 
   // 메뉴 원가 화면: 목록 줄
-  { file: 'menu-cost/menu-row.tsx', label: '판매가 라벨', pattern: /판매가\{' '\}/ },
-  { file: 'menu-cost/menu-row.tsx', label: '원가율 라벨', pattern: shown('원가율') },
-  { file: 'menu-cost/menu-row.tsx', label: '원가 라벨', pattern: /원가\{' '\}/ },
-  { file: 'menu-cost/menu-row.tsx', label: '마진 라벨', pattern: /마진\{' '\}/ },
-  { file: 'menu-cost/menu-row.tsx', label: '목표 초과 배지', pattern: shown('목표 초과') },
+  // 줄 머리 안쪽 문구는 소개 화면과 같이 쓰는 menu-row-summary.tsx 에 있다
+  { file: 'menu-row-summary.tsx', label: '판매가 라벨', pattern: /판매가 <span/ },
+  { file: 'menu-row-summary.tsx', label: '원가율 라벨', pattern: shown('원가율') },
+  { file: 'menu-row-summary.tsx', label: '원가 라벨', pattern: /원가 <span/ },
+  { file: 'menu-row-summary.tsx', label: '마진 라벨', pattern: /마진 <span/ },
+  { file: 'menu-row-summary.tsx', label: '목표 초과 배지', pattern: shown('목표 초과') },
   { file: 'menu-cost/menu-row.tsx', label: '맞춤 판매가 라벨 목표 N%에 맞춘 판매가', pattern: /목표 \{[^}]+\}%에 맞춘 판매가/ },
 
   // 메뉴 원가 화면: 목록 아래 버튼

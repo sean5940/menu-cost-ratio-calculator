@@ -7,6 +7,7 @@ import {
   chooseOption,
   eventsOf,
   pressableOf,
+  queryAllKeys,
   queryKey,
   requireKey,
   requireNth,
@@ -202,6 +203,32 @@ describe('목표 원가율', () => {
     const row = requireRow('01.menu_row', '01.menu_name', '바닐라라테');
     expect(textOf(row)).toContain('목표 30%에 맞춘 판매가');
     expect(loadData().targetRatio).toBe(30);
+  });
+
+  test('목표를 넘는 메뉴 줄에 증분 1 Key 아홉이 하나씩 달리고 각 값이 보인다', () => {
+    seedOverTargetMenu();
+    render(<MenuCostScreen navigator={createFakeNavigator()} />);
+
+    const row = requireRow('01.menu_row', '01.menu_name', '바닐라라테');
+    const shownIn = (short: string): string[] => queryAllKeys(short, row).map(textOf);
+    expect(row.getAttribute('data-ux-key')).toBe('ux.menu_cost_ratio_calculator.01.menu_row');
+    expect(shownIn('01.menu_toggle')).toHaveLength(1);
+    expect({
+      name: shownIn('01.menu_name'),
+      price: shownIn('01.menu_price'),
+      ratio: shownIn('01.menu_ratio'),
+      overTarget: shownIn('01.over_target'),
+      cost: shownIn('01.menu_cost'),
+      margin: shownIn('01.menu_margin'),
+    }).toEqual({
+      name: ['바닐라라테'],
+      price: ['4,500원'],
+      ratio: ['33.3%'],
+      overTarget: ['목표 초과'],
+      cost: ['1,500원'],
+      margin: ['3,000원'],
+    });
+    expect(shownIn('01.suggested_price')).toHaveLength(1);
   });
 
   test('목표 원가율을 50 으로 바꾸면 그 줄의 목표 초과 배지와 맞춤 판매가가 사라진다', async () => {

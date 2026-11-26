@@ -69,13 +69,7 @@
   --radius-control: 8px;
   --radius-group: 12px;
   --breakpoint-wide: 60rem;
-  --container-shell: 40rem;
   --container-frame: 67.5rem;
-}
-
-/* 동의 배너가 떠 있는 동안 배너가 자기 높이를 이 변수에 넣어 본문 아래 여백을 만든다 */
-@utility pb-consent {
-  padding-bottom: var(--consent-banner-h, 0px);
 }
 
 @layer base {
@@ -83,15 +77,27 @@
     color-scheme: light dark;
   }
 
-  /* 동의 배너가 떠 있는 동안 배너 높이 + 16 만큼 본문 아래를 비워 배너가 끝 내용과 포커스를 가리지 않게 한다 */
+  /* 동의 배너가 떠 있는 동안 스크롤 여백을 배너 높이 + 16 으로 두어 포커스를 옮길 때 배너가 그 요소를 가리지 않게 한다 */
   html {
     scroll-padding-bottom: calc(var(--consent-banner-h, 0px) + 16px);
   }
 
+  /* 화면 루트는 body 다. 동의 배너가 떠 있는 동안 배너 높이만큼 아래를 비우는 규칙은 여기 한 곳에만 둔다.
+     배너 높이는 consent-banner.tsx 에서 --consent-banner-h 에 넣는다. 배너가 없으면 0 이다. */
   body {
     background-color: var(--canvas);
     color: var(--ink);
-    padding-bottom: calc(var(--consent-banner-h, 0px) + 16px);
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--consent-banner-h, 0px);
+  }
+
+  /* 본문이 짧아도 바닥 링크 줄이 창 바닥에 붙도록 main 이 남는 높이를 채운다 */
+  main {
+    flex: 1 0 auto;
   }
 
   :focus-visible {
