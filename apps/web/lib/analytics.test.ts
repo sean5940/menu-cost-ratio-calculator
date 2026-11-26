@@ -195,19 +195,38 @@ describe('화면 이벤트 trackView', () => {
 describe('검색 유입 판정 isSearchReferrer', () => {
   const landing = 'https://menu-wonga.web.app/';
 
-  it('리퍼러가 검색 엔진 여섯 곳의 도메인이나 하위 도메인이면 참이다', async () => {
+  it('리퍼러가 검색 결과 페이지 호스트나 구글 나라별 도메인이면 참이다', async () => {
     const { isSearchReferrer } = await loadAnalytics();
     const referrers = [
       'https://www.google.com/',
-      'https://search.naver.com/search.naver?query=원가',
-      'https://search.daum.net/search?q=원가',
-      'https://www.bing.com/search?q=원가',
-      'https://search.yahoo.com/search?p=원가',
+      'https://www.google.co.kr/',
+      'https://google.de/',
+      'https://www.google.com.au/',
+      'https://search.naver.com/search.naver?query=x',
+      'https://m.search.naver.com/',
+      'https://search.daum.net/',
+      'https://www.bing.com/',
+      'https://search.yahoo.com/',
       'https://duckduckgo.com/',
     ];
 
     expect(referrers.map((referrer) => [referrer, isSearchReferrer(referrer, landing)])).toEqual(
       referrers.map((referrer) => [referrer, true]),
+    );
+  });
+
+  it('리퍼러가 검색 회사의 블로그·카페·뉴스·첫 화면이면 거짓이다', async () => {
+    const { isSearchReferrer } = await loadAnalytics();
+    const referrers = [
+      'https://blog.naver.com/x',
+      'https://cafe.naver.com/x',
+      'https://cafe.daum.net/x',
+      'https://news.google.com/',
+      'https://www.naver.com/',
+    ];
+
+    expect(referrers.map((referrer) => [referrer, isSearchReferrer(referrer, landing)])).toEqual(
+      referrers.map((referrer) => [referrer, false]),
     );
   });
 
