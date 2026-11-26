@@ -1,9 +1,13 @@
 'use client';
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type JSX } from 'react';
 import { getConsent, setConsent } from '../lib/analytics';
+import { PageFrame } from './page-frame';
 
-// 본문 아래 여백(globals.css 의 pb-consent)은 이 변수 값을 쓴다. 배너 높이를 여기 넣는다.
+// 본문 아래 여백(globals.css 의 body padding-bottom)은 이 변수 값을 쓴다. 배너 높이를 여기 넣는다.
 export const CONSENT_BANNER_HEIGHT_VAR = '--consent-banner-h';
+
+// DESIGN.md 「동의 배너」: 두 버튼은 같은 폭·같은 보조 버튼 모양이다.
+const SECONDARY_BUTTON = 'min-h-11 flex-1 rounded-control border border-line bg-surface px-4 text-body font-semibold text-primary';
 
 // storage 이벤트로는 다른 탭에서 고른 값만 받는다. 이 탭에서 누른 뒤에는 answered 상태로 숨긴다.
 function subscribe(onChange: () => void): () => void {
@@ -52,11 +56,12 @@ export function ConsentBanner(): JSX.Element | null {
   return (
     <div
       ref={bannerRef}
+      data-consent-banner
       role="region"
       aria-label="이용 통계 동의"
       className="fixed inset-x-0 bottom-0 z-10 border-t border-hairline bg-surface"
     >
-      <div className="mx-auto flex w-full max-w-shell flex-col gap-2 px-4 py-3">
+      <PageFrame className="flex flex-col gap-2 py-3">
         <p className="text-sm break-keep text-muted">
           이용 통계를 내려고 Google 애널리틱스 쿠키를 씁니다. 허용하면 어느 화면을 봤는지와 저장 횟수만 보냅니다. 가게
           단가와 레시피는 보내지 않습니다.{' '}
@@ -69,7 +74,7 @@ export function ConsentBanner(): JSX.Element | null {
             type="button"
             data-sdlc-consent="accept"
             onClick={() => answer('accepted')}
-            className="min-h-11 flex-1 rounded-control bg-primary px-4 text-body font-bold text-on-primary sm:flex-none"
+            className={SECONDARY_BUTTON}
           >
             통계 허용
           </button>
@@ -77,12 +82,12 @@ export function ConsentBanner(): JSX.Element | null {
             type="button"
             data-sdlc-consent="reject"
             onClick={() => answer('rejected')}
-            className="min-h-11 flex-1 rounded-control border border-line bg-surface px-4 text-body font-semibold text-primary sm:flex-none"
+            className={SECONDARY_BUTTON}
           >
             허용 안 함
           </button>
         </div>
-      </div>
+      </PageFrame>
     </div>
   );
 }
