@@ -187,6 +187,8 @@ superseded-by: null
 - V8: `web_shot.py` 로 `/`·`/app/`·`/pricing/?source=history_locked`·`/app/ingredients/` 를 375·1280·375 다크로 12장 찍었고 모두 넘침 없음·첫 스크롤 0·콘솔 오류 0(`WEB_SHOT_RESULT=ok shots=12`). 폭 1280 가격 안내가 두 단이고 머리줄 닫기 버튼과 본문 왼쪽 기준선이 같다. `web_shot.py` 에 저장소 심기 옵션이 없어 `/app/` 은 메뉴 없는 빈 상태로 찍혔다. 메뉴가 있을 때의 두 단과 잠금 묶음 자리는 눈으로 못 봤고 넘침은 인수 시험 TC-i3-005 가 두 폭에서 본다.
 - V9: `git diff --name-only origin/epic/menu-cost-ratio-calculator-i3...HEAD` 에 금지 경로 0건.
 - 키보드만으로 도는 흐름(Tab 으로 잠금 버튼 → 가격 안내 → 폼)은 자동 도구가 없어 확인하지 못했다.
+- 리뷰 지적 반영: `MenuRowSummary` 의 라벨과 값을 `{' '}` 로 나눴더니 소개 화면 첫 HTML 에 `판매가<!-- --> <span` 처럼 주석 표지가 끼었다. 증분 2 소스 모양(`판매가 <span …>`)으로 되돌렸고 운영 빌드 `out/index.html` 에서 `판매가 <span`·`원가 <span`·`마진 <span` 을 확인했다. 그 뒤 전체 게이트 `GATE_VERIFY_RESULT=green checks=4 sha=4556c1b`, `seo_static` 0건, `ui_lint` 0.
+- 리뷰 지적 중 남긴 것: 폭 1280·높이 900 에서 소개 화면 「쓰는 순서」 와 마무리 묶음 사이가 약 80px 벌어진다. ADR-0003 6절 `main { flex: 1 0 auto }` 때문이며 5절 리스크 그대로다. 레시피 줄 격자에서 재료 고르기 칸이 92 로 고정되는 것도 A6 그대로다. 둘 다 PR 에서 사람이 정한다.
 
 ## N. Notes
 

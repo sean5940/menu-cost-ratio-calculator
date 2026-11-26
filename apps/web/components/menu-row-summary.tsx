@@ -23,11 +23,9 @@ export function MenuRowSummary(props: {
           <span data-ux-key={keys?.name} className="text-base font-bold break-keep wrap-break-word">
             {props.name}
           </span>
+          {/* 소개 화면 첫 HTML 이 증분 2 와 같도록 라벨과 값을 한 줄에 둔다({' '} 로 나누면 주석 표지가 끼어든다). */}
           <span className="text-sm text-muted">
-            판매가{' '}
-            <span data-ux-key={keys?.price} className="text-ink tabular-nums">
-              {props.priceText}
-            </span>
+            판매가 <span data-ux-key={keys?.price} className="text-ink tabular-nums">{props.priceText}</span>
           </span>
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1">
@@ -48,16 +46,10 @@ export function MenuRowSummary(props: {
       </span>
       <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         <span>
-          원가{' '}
-          <span data-ux-key={keys?.cost} className="text-ink tabular-nums">
-            {props.costText}
-          </span>
+          원가 <span data-ux-key={keys?.cost} className="text-ink tabular-nums">{props.costText}</span>
         </span>
         <span>
-          마진{' '}
-          <span data-ux-key={keys?.margin} className="text-ink tabular-nums">
-            {props.marginText}
-          </span>
+          마진 <span data-ux-key={keys?.margin} className="text-ink tabular-nums">{props.marginText}</span>
         </span>
       </span>
     </span>

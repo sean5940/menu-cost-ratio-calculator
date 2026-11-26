@@ -124,10 +124,10 @@ const PHRASES: Phrase[] = [
 
   // 메뉴 원가 화면: 목록 줄
   // 줄 머리 안쪽 문구는 소개 화면과 같이 쓰는 menu-row-summary.tsx 에 있다
-  { file: 'menu-row-summary.tsx', label: '판매가 라벨', pattern: /판매가\{' '\}/ },
+  { file: 'menu-row-summary.tsx', label: '판매가 라벨', pattern: /판매가 <span/ },
   { file: 'menu-row-summary.tsx', label: '원가율 라벨', pattern: shown('원가율') },
-  { file: 'menu-row-summary.tsx', label: '원가 라벨', pattern: /원가\{' '\}/ },
-  { file: 'menu-row-summary.tsx', label: '마진 라벨', pattern: /마진\{' '\}/ },
+  { file: 'menu-row-summary.tsx', label: '원가 라벨', pattern: /원가 <span/ },
+  { file: 'menu-row-summary.tsx', label: '마진 라벨', pattern: /마진 <span/ },
   { file: 'menu-row-summary.tsx', label: '목표 초과 배지', pattern: shown('목표 초과') },
   { file: 'menu-cost/menu-row.tsx', label: '맞춤 판매가 라벨 목표 N%에 맞춘 판매가', pattern: /목표 \{[^}]+\}%에 맞춘 판매가/ },
 
