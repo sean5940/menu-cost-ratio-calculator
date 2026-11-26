@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { LANDING_DESCRIPTION, LANDING_TITLE } from './site';
 
 // 빌드(next build)가 만든 out/ 를 읽는다. 빌드 전에는 out/ 가 없어 시험을 건너뛴다.
 const outDir = fileURLToPath(new URL('../out/', import.meta.url));
@@ -69,17 +70,19 @@ describe.skipIf(!hasBuild)('빌드 산출물(out/)', () => {
     expect(html).toContain('SoftwareApplication');
   });
 
-  it('첫 화면 index.html 은 계산기 쪽과 같은 메타·구조화 데이터·법적 링크를 갖고 canonical 은 /app/ 다', () => {
+  it('첫 화면 index.html 은 소개 화면의 제목·설명·자기 주소 canonical·구조화 데이터·본문 문구·법적 링크를 담는다', () => {
     expect(existsSync(`${outDir}index.html`)).toBe(true);
     const root = readOut('index.html');
     const app = readOut('app/index.html');
-    expect(titleOf(root)).toBe(titleOf(app));
-    expect(titleOf(root)).toContain('메뉴 원가표');
-    expect(descriptionOf(root)).toBe(descriptionOf(app));
-    expect(root).toContain(`<link rel="canonical" href="${expectedBase}/app/"`);
+    expect(titleOf(root)).toBe(LANDING_TITLE);
+    expect(descriptionOf(root)).toBe(LANDING_DESCRIPTION);
+    expect(descriptionOf(root)).not.toBe(descriptionOf(app));
+    expect(root).toContain(`<link rel="canonical" href="${expectedBase}/"`);
     expect(root).toContain(`property="og:image" content="${expectedBase}/og-image.png"`);
     expect(root).toContain('SoftwareApplication');
-    expect(root).toContain('메뉴 원가율을 계산해 보세요');
+    for (const phrase of ['계산 시작', '카페라테', '25.7%', '쓰는 순서']) {
+      expect(root, phrase).toContain(phrase);
+    }
     expect(root).toContain('href="/privacy/"');
     expect(root).toContain('href="/operator/"');
   });
