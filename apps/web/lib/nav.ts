@@ -2,12 +2,26 @@ import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 
 export interface AppNavigator { push(href: string): void; back(): void; canGoBack(): boolean }
-export const ROUTES: { app: '/app/'; ingredients: '/app/ingredients/'; pricing(source: PricingSource): string } = {
+export const ROUTES: { home: '/'; app: '/app/'; ingredients: '/app/ingredients/'; pricing(source: PricingSource): string } = {
+  home: '/',
   app: '/app/',
   ingredients: '/app/ingredients/',
   pricing: (source) => `/pricing/?source=${source}`,
 };
-export type PricingSource = 'limit_reached' | 'nav';
+export type PricingSource = 'limit_reached' | 'nav' | 'history_locked' | 'print_locked';
+export type LockedSource = 'history_locked' | 'print_locked';
+export type LockedFeature = 'history' | 'print';
+export const LOCKED_SOURCE: Record<LockedFeature, LockedSource> = { history: 'history_locked', print: 'print_locked' };
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁. 구현하는 task 가 이 줄을 지운다
+export function isLockedSource(source: PricingSource): source is LockedSource {
+  return false;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁. 구현하는 task 가 이 줄을 지운다
+export function parsePricingSource(value: string | null | undefined): PricingSource {
+  return 'nav';
+}
 
 const IN_APP_KEY = 'mcr.nav.inapp.v1';
 

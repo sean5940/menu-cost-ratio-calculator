@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { LANDING_DESCRIPTION, LANDING_TITLE } from './site';
 
 // 빌드(next build)가 만든 out/ 를 읽는다. 빌드 전에는 out/ 가 없어 시험을 건너뛴다.
 const outDir = fileURLToPath(new URL('../out/', import.meta.url));
@@ -22,17 +23,22 @@ function descriptionOf(html: string): string {
 }
 
 describe.skipIf(!hasBuild)('빌드 산출물(out/)', () => {
-  it('계산기·가격 안내·재료 단가표 쪽과 sitemap·robots·llms 파일이 모두 만들어진다', () => {
+  it('계산기·가격 안내·재료 단가표 쪽과 sitemap·robots·llms 파일, 공유 그림 PNG 가 모두 만들어진다', () => {
     for (const file of [
       'sitemap.xml',
       'robots.txt',
       'llms.txt',
+      'og-image.png',
       'app/index.html',
       'pricing/index.html',
       'app/ingredients/index.html',
     ]) {
       expect(existsSync(`${outDir}${file}`), file).toBe(true);
     }
+  });
+
+  it('옛 SVG 공유 그림은 만들어지지 않는다', () => {
+    expect(existsSync(`${outDir}og-image.svg`)).toBe(false);
   });
 
   it('계산기와 가격 안내 쪽은 비어 있지 않고 서로 다른 title·description 을 가진다', () => {
@@ -52,7 +58,7 @@ describe.skipIf(!hasBuild)('빌드 산출물(out/)', () => {
       const html = readOut(file);
       expect(html, file).toMatch(/<meta property="og:title" content="[^"]+"/);
       expect(html, file).toMatch(/<meta property="og:description" content="[^"]+"/);
-      expect(html, file).toContain(`property="og:image" content="${expectedBase}/og-image.svg"`);
+      expect(html, file).toContain(`property="og:image" content="${expectedBase}/og-image.png"`);
       expect(html, file).toContain('href="/privacy/"');
       expect(html, file).toContain('href="/operator/"');
     }
@@ -64,26 +70,21 @@ describe.skipIf(!hasBuild)('빌드 산출물(out/)', () => {
     expect(html).toContain('SoftwareApplication');
   });
 
-  it('첫 화면 index.html 은 계산기 쪽과 같은 메타·구조화 데이터·법적 링크를 갖고 canonical 은 /app/ 다', () => {
+  it('첫 화면 index.html 은 소개 화면의 제목·설명·자기 주소 canonical·구조화 데이터·본문 문구·법적 링크를 담는다', () => {
     expect(existsSync(`${outDir}index.html`)).toBe(true);
     const root = readOut('index.html');
     const app = readOut('app/index.html');
-    expect(titleOf(root)).toBe(titleOf(app));
-    expect(titleOf(root)).toContain('메뉴 원가표');
-    expect(descriptionOf(root)).toBe(descriptionOf(app));
-    expect(root).toContain(`<link rel="canonical" href="${expectedBase}/app/"`);
-    expect(root).toContain(`property="og:image" content="${expectedBase}/og-image.svg"`);
+    expect(titleOf(root)).toBe(LANDING_TITLE);
+    expect(descriptionOf(root)).toBe(LANDING_DESCRIPTION);
+    expect(descriptionOf(root)).not.toBe(descriptionOf(app));
+    expect(root).toContain(`<link rel="canonical" href="${expectedBase}/"`);
+    expect(root).toContain(`property="og:image" content="${expectedBase}/og-image.png"`);
     expect(root).toContain('SoftwareApplication');
-    expect(root).toContain('메뉴 원가율을 계산해 보세요');
+    for (const phrase of ['계산 시작', '카페라테', '25.7%', '쓰는 순서']) {
+      expect(root, phrase).toContain(phrase);
+    }
     expect(root).toContain('href="/privacy/"');
     expect(root).toContain('href="/operator/"');
-  });
-
-  it('배포 설정은 `/` 를 /app/ 로 301 이동시키는 규칙을 그대로 가진다', () => {
-    const firebase = JSON.parse(
-      readFileSync(fileURLToPath(new URL('../../../firebase.json', import.meta.url)), 'utf8'),
-    ) as { hosting: { redirects: { source: string; destination: string; type: number }[] } };
-    expect(firebase.hosting.redirects).toContainEqual({ source: '/', destination: '/app/', type: 301 });
   });
 
   it('재료 단가표 쪽은 검색 제외 표시를 가진다', () => {
@@ -95,8 +96,9 @@ describe.skipIf(!hasBuild)('빌드 산출물(out/)', () => {
     expect(headings).toHaveLength(1);
   });
 
-  it('sitemap 은 두 쪽 주소를, robots 는 Sitemap 줄을 담고 전체 차단은 없다', () => {
+  it('sitemap 은 세 쪽 주소를, robots 는 Sitemap 줄을 담고 전체 차단은 없다', () => {
     const sitemapXml = readOut('sitemap.xml');
+    expect(sitemapXml).toContain(`<loc>${expectedBase}/</loc>`);
     expect(sitemapXml).toContain(`<loc>${expectedBase}/app/</loc>`);
     expect(sitemapXml).toContain(`<loc>${expectedBase}/pricing/</loc>`);
     const robotsTxt = readOut('robots.txt');
@@ -104,9 +106,10 @@ describe.skipIf(!hasBuild)('빌드 산출물(out/)', () => {
     expect(robotsTxt).not.toMatch(/^Disallow:\s*\/\s*$/m);
   });
 
-  it('llms.txt 는 비어 있지 않고 두 쪽 주소를 담는다', () => {
+  it('llms.txt 는 비어 있지 않고 세 쪽 주소를 담는다', () => {
     const llms = readOut('llms.txt');
     expect(llms.trim()).not.toBe('');
+    expect(llms).toContain(`(${expectedBase}/)`);
     expect(llms).toContain(`${expectedBase}/app/`);
     expect(llms).toContain(`${expectedBase}/pricing/`);
   });

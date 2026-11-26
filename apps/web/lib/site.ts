@@ -7,12 +7,17 @@ export function siteUrl(): string {
 
 export const SITE_NAME = '메뉴 원가표';
 
-// 공유 미리보기용 PNG(1200x630)를 두면 이 한 줄만 바꾼다.
-export const OG_IMAGE_PATH = '/og-image.svg';
+// 공유 미리보기 그림은 scripts/make-og-image.mjs 가 만든 PNG(1200x630)다.
+export const OG_IMAGE_PATH = '/og-image.png';
+export const OG_IMAGE_SIZE: { width: 1200; height: 630 } = { width: 1200, height: 630 };
 
 // 메뉴가 0개일 때 화면에 보이는 설명 문장과 글자 그대로 같아야 한다(site.test.ts 가 소스와 대조한다).
 export const APP_DESCRIPTION =
   '재료 단가표와 메뉴별 레시피를 한 번 넣어 두면 원가, 원가율, 마진을 늘 맞게 계산합니다. 넣은 내용은 이 브라우저에만 저장됩니다.';
+
+export const LANDING_TITLE = '메뉴 원가표: 카페·식당 메뉴 원가율 계산기';
+export const LANDING_DESCRIPTION =
+  '재료 단가표와 메뉴 레시피를 넣어 두면 메뉴별 원가, 원가율, 마진을 계산하는 무료 원가율 계산기입니다. 단가가 바뀌면 그 재료만 고치면 됩니다.';
 
 const SITE_TAGLINE = '재료 단가와 레시피로 메뉴별 원가, 원가율, 마진을 계산하는 무료 웹 도구입니다.';
 const PRICING_LINE = '유료 기능 안내와 출시 알림 사전 등록입니다. 지금은 결제하지 않습니다.';
@@ -51,13 +56,13 @@ export function pageMetadata(input: {
   };
 }
 
-export function softwareApplicationLd(): Record<string, unknown> {
+export function softwareApplicationLd(path = '/app/'): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: SITE_NAME,
     description: APP_DESCRIPTION,
-    url: absoluteUrl('/app/'),
+    url: absoluteUrl(path),
     inLanguage: 'ko',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
@@ -73,6 +78,7 @@ export function llmsText(): string {
     '',
     '## 페이지',
     '',
+    `- [메뉴 원가표 소개](${absoluteUrl('/')}): ${LANDING_DESCRIPTION}`,
     `- [메뉴 원가율 계산기](${absoluteUrl('/app/')}): ${APP_DESCRIPTION}`,
     `- [가격 안내](${absoluteUrl('/pricing/')}): ${PRICING_LINE}`,
     '',

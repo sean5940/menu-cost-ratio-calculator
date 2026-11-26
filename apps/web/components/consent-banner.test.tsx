@@ -29,6 +29,21 @@ describe('배너를 띄울지', () => {
   });
 });
 
+describe('배너 모양', () => {
+  test('배너가 뜨면 표지가 달린 배너 하나 안에 두 버튼이 모두 있다', () => {
+    render(<ConsentBanner />);
+    const banners = document.querySelectorAll('[data-consent-banner]');
+    expect(banners).toHaveLength(1);
+    expect(banners[0]?.contains(consentButton('accept'))).toBe(true);
+    expect(banners[0]?.contains(consentButton('reject'))).toBe(true);
+  });
+
+  test('배너가 뜨면 두 버튼이 같은 모양 클래스로 그려진다', () => {
+    render(<ConsentBanner />);
+    expect(consentButton('accept').className).toBe(consentButton('reject').className);
+  });
+});
+
 describe('버튼을 누르면', () => {
   test('통계 허용을 누르면 accepted 가 남고 배너가 사라진다', async () => {
     const user = userEvent.setup();
@@ -60,6 +75,15 @@ describe('본문 아래 여백', () => {
     render(<ConsentBanner />);
     expect(document.documentElement.style.getPropertyValue(HEIGHT_VAR)).toBe('132px');
     await user.click(consentButton('accept'));
+    expect(document.documentElement.style.getPropertyValue(HEIGHT_VAR)).toBe('');
+  });
+
+  test('허용 안 함을 눌러 배너가 사라지면 여백 변수가 지워진다', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(132);
+    const user = userEvent.setup();
+    render(<ConsentBanner />);
+    expect(document.documentElement.style.getPropertyValue(HEIGHT_VAR)).toBe('132px');
+    await user.click(consentButton('reject'));
     expect(document.documentElement.style.getPropertyValue(HEIGHT_VAR)).toBe('');
   });
 });
