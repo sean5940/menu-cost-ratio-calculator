@@ -56,9 +56,10 @@ describe('사이트 주소 정하기', () => {
 });
 
 describe('sitemap 과 robots', () => {
-  it('주소가 있으면 계산기와 가격 안내 주소를 담는다', () => {
+  it('주소가 있으면 소개·계산기·가격 안내 주소를 이 순서로 담는다', () => {
     stubSite(undefined, 'https://prod.example.test/');
     expect(sitemap().map((entry) => entry.url)).toEqual([
+      'https://prod.example.test/',
       'https://prod.example.test/app/',
       'https://prod.example.test/pricing/',
     ]);
@@ -97,6 +98,10 @@ describe('pageMetadata', () => {
     });
   });
 
+  it('공유 그림 경로는 PNG 파일을 가리킨다', () => {
+    expect(OG_IMAGE_PATH).toBe('/og-image.png');
+  });
+
   it('index 를 false 로 주면 검색 제외 표시가 붙고 안 주면 붙지 않는다', () => {
     stubSite(undefined, 'https://prod.example.test');
     const hidden = pageMetadata({ title: 't', description: 'd', path: '/app/ingredients/', index: false });
@@ -115,6 +120,11 @@ describe('SoftwareApplication 구조화 데이터', () => {
     expect(ld.description).toBe(APP_DESCRIPTION);
     expect(ld.offers).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'KRW' });
   });
+
+  it('경로를 주면 그 경로의 주소를 url 에 적는다', () => {
+    stubSite(undefined, 'https://prod.example.test');
+    expect(softwareApplicationLd('/').url).toBe('https://prod.example.test/');
+  });
 });
 
 describe('화면 문구와 어긋남 방지', () => {
@@ -128,21 +138,22 @@ describe('화면 문구와 어긋남 방지', () => {
 });
 
 describe('llms.txt', () => {
-  it('두 페이지 주소를 링크로 담고 응답은 평문이다', async () => {
+  it('세 페이지 주소를 링크로 담고 응답은 평문이다', async () => {
     stubSite(undefined, 'https://prod.example.test/');
     const response = GET();
     const body = await response.text();
     expect(response.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
+    expect(body).toContain('[메뉴 원가표 소개](https://prod.example.test/)');
     expect(body).toContain('[메뉴 원가율 계산기](https://prod.example.test/app/)');
     expect(body).toContain('[가격 안내](https://prod.example.test/pricing/)');
   });
 
-  it('주소가 없어도 제목과 두 페이지의 소개 문장은 남는다', () => {
+  it('주소가 없어도 제목과 세 페이지의 소개 문장은 남는다', () => {
     stubSite(undefined, undefined);
     const lines = llmsText().split('\n');
     expect(lines[0]).toBe(`# ${SITE_NAME}`);
     const pageLines = lines.filter((line) => line.startsWith('- ['));
-    expect(pageLines).toHaveLength(2);
+    expect(pageLines).toHaveLength(3);
     for (const line of pageLines) {
       expect(line.split('): ')[1]?.length ?? 0).toBeGreaterThan(0);
     }
