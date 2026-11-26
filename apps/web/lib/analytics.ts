@@ -33,9 +33,9 @@ declare global {
   }
 }
 
+const SEARCH_ENGINE_DOMAINS = ['google.com', 'naver.com', 'daum.net', 'bing.com', 'yahoo.com', 'duckduckgo.com'];
 // 동의 전에 받은 화면 이벤트를 이름마다 한 건씩 둔다. 같은 이름이 또 오면 앞의 것은 버려진다.
 // 경로를 함께 두는 까닭: 다른 화면으로 옮긴 뒤 허용하면 앞 화면의 이벤트는 버려야 한다.
-const SEARCH_ENGINE_DOMAINS = ['google.com', 'naver.com', 'daum.net', 'bing.com', 'yahoo.com', 'duckduckgo.com'];
 const pending = new Map<ViewEventName, { event: AnalyticsEvent; path: string }>();
 let gtagConfigured = false;
 
