@@ -3,9 +3,10 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi, type Mock } from 'vitest';
 import type { PreregisterClient, PreregisterResult } from '../lib/preregister';
-import { eventually, queryKey, requireKey, textOf, typeInto, valueOf } from '../test/acceptance/support/dom';
+import { eventsOf, eventually, queryKey, requireKey, textOf, typeInto, valueOf } from '../test/acceptance/support/dom';
 import { createFakeNavigator } from '../test/acceptance/support/fake-navigator';
 import { queryI2 } from '../test/acceptance/support/i2-dom';
+import { seedConsent } from '../test/acceptance/support/seed';
 import { PricingScreen } from './pricing-screen';
 
 describe('한도 안내', () => {
@@ -141,5 +142,37 @@ describe('사전 등록', () => {
     await user.click(requireKey('03.preregister_submit'));
 
     expect(client.submit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('사전 등록 이벤트의 진입 경로', () => {
+  test('단가 변동 이력 잠금 링크로 와서 실패한 뒤 다시 보내기로 등록하면 두 등록 이벤트가 그 진입 경로를 싣고 한 번씩 나간다', async () => {
+    seedConsent();
+    const user = userEvent.setup();
+    const client = fakeClient({ ok: false, reason: 'offline' }, { ok: true });
+    render(<PricingScreen source="history_locked" navigator={createFakeNavigator()} client={client} />);
+    await typeInto(user, requireKey('03.email_input'), 'cafe@example.com');
+    await user.click(requireKey('03.preregister_submit'));
+    await eventually(() => expect(queryKey('03.retry')).not.toBeNull());
+
+    await user.click(requireKey('03.retry'));
+
+    await eventually(() => expect(queryKey('03.submit_done')).not.toBeNull());
+    const expected = [{ plan: 'monthly', source: 'history_locked' }];
+    expect(eventsOf('preregister_submitted').map((event) => event.params)).toEqual(expected);
+    expect(eventsOf('locked_preregister_submitted').map((event) => event.params)).toEqual(expected);
+  });
+
+  test('메뉴 한도에 막혀 와서 등록하면 등록 이벤트만 한도 진입 경로를 싣고 나간다', async () => {
+    seedConsent();
+    const user = userEvent.setup();
+    render(<PricingScreen source="limit_reached" navigator={createFakeNavigator()} client={fakeClient({ ok: true })} />);
+    await typeInto(user, requireKey('03.email_input'), 'cafe@example.com');
+
+    await user.click(requireKey('03.preregister_submit'));
+
+    await eventually(() => expect(queryKey('03.submit_done')).not.toBeNull());
+    expect(eventsOf('preregister_submitted').map((event) => event.params)).toEqual([{ plan: 'monthly', source: 'limit_reached' }]);
+    expect(eventsOf('locked_preregister_submitted')).toHaveLength(0);
   });
 });
