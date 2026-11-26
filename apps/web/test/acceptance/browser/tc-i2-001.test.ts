@@ -5,10 +5,11 @@ import { type Box, boxOf, overlapArea, scrollToDocumentEnd, scrollToTop, visibil
 import { countKey, describeAcceptance, launchChromium, openPage, pathOf } from './harness';
 
 const SUMMARY_START = '재료 단가표와 메뉴 레시피를 한 번 넣어 두면';
-const FIRST_SCREEN: Array<{ short: string; text: string }> = [
+// 설명만 TC 원문이 「으로 시작」 이라 앞부분을 견주고 나머지 셋은 글자 전체를 견준다
+const FIRST_SCREEN: Array<{ short: string; text: string; prefix?: boolean }> = [
   { short: '01.service_name', text: '메뉴 원가표' },
   { short: '01.headline', text: '카페·식당 메뉴 원가율 계산기' },
-  { short: '01.summary', text: SUMMARY_START },
+  { short: '01.summary', text: SUMMARY_START, prefix: true },
   { short: '01.cta_top', text: '계산 시작' },
 ];
 
@@ -33,7 +34,7 @@ describeAcceptance('소개 화면 첫 화면', () => {
 
     // (2) 스크롤 전에 이름·제목·설명·계산 시작이 창 안에 있다
     const firstScreenBoxes: Box[] = [];
-    for (const { short, text } of FIRST_SCREEN) {
+    for (const { short, text, prefix } of FIRST_SCREEN) {
       const { count, box } = await boxOf(page, i2Selector(short));
       expect(count, `${short} 개수`).toBe(1);
       expect(box, `${short} 영역`).not.toBeNull();
@@ -41,7 +42,7 @@ describeAcceptance('소개 화면 첫 화면', () => {
       expect(placed.top, `${short} 위 끝`).toBeGreaterThanOrEqual(0);
       expect(placed.bottom, `${short} 아래 끝`).toBeLessThanOrEqual(667);
       const shown = (await visibilityOf(page, i2Selector(short))).text;
-      expect(shown.slice(0, text.length), `${short} 글자`).toBe(text);
+      expect(prefix ? shown.slice(0, text.length) : shown, `${short} 글자`).toBe(text);
       firstScreenBoxes.push(placed);
     }
 

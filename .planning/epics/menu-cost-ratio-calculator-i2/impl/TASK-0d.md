@@ -218,6 +218,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 통과 7건은 증분 1 TC-menu-cost-ratio-calculator-001~007 이다. 실패 10건은 이 증분 TC 아홉과 증분 1 TC-008 이다.
 - 리포트 JSON 에 `Cannot find module`·`ECONNREFUSED`·`TypeError`·`ReferenceError`·시간 초과 메시지는 없다.
 - 게이트: 인수 시험 뒤 `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/menu-cost-ratio-calculator-i2` 가 `GATE_VERIFY_RESULT=green checks=4` 다(운영 빌드부터 다시 돈다).
+- 리뷰 반영(2026-11-26, 재개 세션): TC-001 의 이름·제목·계산 시작 글자는 앞부분이 아니라 글자 전체를 견주게 고쳤다. TC 원문에서 「으로 시작」 은 설명(`01.summary`)뿐이다. 스텁 위 첫 실패는 그 앞의 `01.service_name 개수` 라 red 이유는 그대로다. 같은 리뷰의 나머지 제안(TC-003 라벨 개수, TC-005 시작 전 문서 수 0 확인, 컨텍스트 정리 모양, `expect.soft`)은 red 판정과 TC 원문 충실도에 손실이 없어 그대로 두었다. 배너 겹침의 소수점 판정은 TC 원문이 넓이 0 을 요구해 그대로 두고 TASK-2 에서 green 이 처음 보일 때 다시 본다.
 - 설계와 다르게 간 곳: `describeAcceptance` 에 `typeof describe` 타입 주석을 달지 않았다(vitest 5 의 `skipIf` 반환 타입이 달라 대입되지 않는다). `storedDataString()` 은 전역을 바꾸지 않고 `saveData` 의 둘째 인자로만 메모리 `Storage` 를 넘긴다. TC-006 의 상대 `og:image` 주소는 `${base}/` 기준으로 푼다.
 
 ## N. Notes
