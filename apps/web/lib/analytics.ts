@@ -33,9 +33,10 @@ declare global {
   }
 }
 
-// 동의 전에 열린 화면의 이벤트 한 건과 그 화면의 경로. 새 화면 이벤트가 오면 앞의 것은 버려진다.
+// 동의 전에 받은 화면 이벤트를 이름마다 한 건씩 둔다. 같은 이름이 또 오면 앞의 것은 버려진다.
 // 경로를 함께 두는 까닭: 다른 화면으로 옮긴 뒤 허용하면 앞 화면의 이벤트는 버려야 한다.
-let pending: { event: AnalyticsEvent; path: string } | null = null;
+const SEARCH_ENGINE_DOMAINS = ['google.com', 'naver.com', 'daum.net', 'bing.com', 'yahoo.com', 'duckduckgo.com'];
+const pending = new Map<ViewEventName, { event: AnalyticsEvent; path: string }>();
 let gtagConfigured = false;
 
 function currentPath(): string {
@@ -58,9 +59,11 @@ export function setConsent(value: 'accepted' | 'rejected', storage?: Storage): v
   } catch {
     // 값을 못 남겨도 이번 화면의 보류 이벤트는 아래에서 값에 맞게 처리한다.
   }
-  const held = pending;
-  pending = null;
-  if (value === 'accepted' && held !== null && held.path === currentPath()) send(held.event);
+  const held = [...pending.values()];
+  pending.clear();
+  if (value !== 'accepted') return;
+  const path = currentPath();
+  for (const entry of held) if (entry.path === path) send(entry.event);
 }
 
 export function track(event: AnalyticsEvent): void {
@@ -70,12 +73,31 @@ export function track(event: AnalyticsEvent): void {
 export function trackView(event: Extract<AnalyticsEvent, { name: ViewEventName }>): void {
   const consent = getConsent();
   if (consent === 'accepted') send(event);
-  else if (consent === null) pending = { event, path: currentPath() };
+  else if (consent === null) {
+    const path = currentPath();
+    for (const [name, entry] of pending) if (entry.path !== path) pending.delete(name);
+    pending.delete(event.name);
+    pending.set(event.name, { event, path });
+  }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁. 구현하는 task 가 이 줄을 지운다
-export function isSearchReferrer(referrer: string, pageUrl?: string): boolean {
-  return false;
+export function isSearchReferrer(referrer: string, pageUrl: string = typeof window === 'undefined' ? '' : window.location.href): boolean {
+  let host: string;
+  try {
+    const url = new URL(referrer);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    host = url.hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  if (!SEARCH_ENGINE_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`))) return false;
+  let medium: string | null = null;
+  try {
+    medium = new URL(pageUrl).searchParams.get('utm_medium');
+  } catch {
+    // 주소로 못 읽으면 utm_medium 이 없는 것으로 본다.
+  }
+  return medium === null || medium === 'organic';
 }
 
 function ensureGtag(): NonNullable<Window['gtag']> {
