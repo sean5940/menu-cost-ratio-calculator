@@ -1,0 +1,6 @@
+apps/web/components/app-shell.tsx
+apps/web/components/menu-cost-screen.tsx
+apps/web/components/locked-features.tsx
+apps/web/components/pricing/pricing-view.tsx
+apps/web/components/menu-cost/menu-editor.tsx
+.planning/epics/menu-cost-ratio-calculator-i2/impl/TASK-2.md

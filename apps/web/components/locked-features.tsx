@@ -29,7 +29,7 @@ export function LockedFeatures(props: { navigator: AppNavigator }): JSX.Element 
     <section
       data-ux-key="ux.menu_cost_ratio_calculator_i2.02.locked_group"
       aria-label="유료 예정 기능"
-      className="flex flex-col gap-3 border-t border-hairline pt-4"
+      className="flex flex-col gap-3 border-t border-hairline pt-4 wide:border-t-0 wide:pt-0"
     >
       {FEATURES.map(({ feature, key, name }) => (
         <a

@@ -45,7 +45,11 @@ export function MenuCostScreen(props: { navigator: AppNavigator }): JSX.Element 
   const addingNew = draft !== null && draft.menuId === null;
 
   return (
-    <AppShell screen="01" navigator={props.navigator}>
+    <AppShell
+      screen="01"
+      navigator={props.navigator}
+      aside={data.menus.length > 0 ? <LockedFeatures navigator={props.navigator} /> : undefined}
+    >
       {data.menus.length === 0 ? (
         <EmptyState
           hasIngredients={data.ingredients.length > 0}
@@ -86,7 +90,6 @@ export function MenuCostScreen(props: { navigator: AppNavigator }): JSX.Element 
               메뉴 추가
             </button>
           )}
-          <LockedFeatures navigator={props.navigator} />
         </>
       )}
     </AppShell>
