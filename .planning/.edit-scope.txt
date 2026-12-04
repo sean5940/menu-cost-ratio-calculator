@@ -1,0 +1,17 @@
+.planning/epics/menu-cost-ratio-calculator/impl/TASK-0d.md
+apps/web/vitest.config.ts
+apps/web/test/acceptance/support/setup.ts
+apps/web/test/acceptance/support/dom.ts
+apps/web/test/acceptance/support/seed.ts
+apps/web/test/acceptance/support/fake-navigator.ts
+apps/web/test/acceptance/support/next-navigation.ts
+apps/web/test/acceptance/support/firestore-emulator.ts
+apps/web/test/acceptance/probe.test.tsx
+apps/web/test/acceptance/tc-001.test.tsx
+apps/web/test/acceptance/tc-002.test.tsx
+apps/web/test/acceptance/tc-003.test.tsx
+apps/web/test/acceptance/tc-004.test.tsx
+apps/web/test/acceptance/tc-005.test.tsx
+apps/web/test/acceptance/tc-006.test.tsx
+apps/web/test/acceptance/tc-007.test.tsx
+apps/web/test/acceptance/tc-008.test.tsx
