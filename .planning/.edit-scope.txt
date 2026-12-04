@@ -1,0 +1,9 @@
+apps/web/components/menu-row-summary.tsx
+apps/web/components/landing-screen.tsx
+apps/web/app/page.tsx
+apps/web/components/landing-screen.test.tsx
+apps/web/lib/build-output.test.ts
+apps/web/components/screen-hosts.tsx
+apps/web/components/site-footer.tsx
+apps/web/components/site-footer.test.tsx
+.planning/epics/menu-cost-ratio-calculator-i2/impl/TASK-1.md
