@@ -78,7 +78,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: zulu
-          java-version-file: .tool-versions
+          java-version: "21"  # .tool-versions 의 zulu-21.54.109 는 asdf 꼴이라 setup-java 가 못 읽는다
       - name: 루트 의존성 설치(firebase-tools)
         run: npm ci
       - name: 앱 의존성 설치
@@ -107,7 +107,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: zulu
-          java-version-file: .tool-versions
+          java-version: "21"  # .tool-versions 의 zulu-21.54.109 는 asdf 꼴이라 setup-java 가 못 읽는다
       - name: 루트 의존성 설치(firebase-tools)
         run: npm ci
       - name: 앱 의존성 설치·Chromium 설치·에뮬레이터 주소로 정적 빌드
